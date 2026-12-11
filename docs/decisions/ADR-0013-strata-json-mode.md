@@ -1,6 +1,6 @@
 # ADR-0013 - Strata JSON mode (`response_format`) instead of prompt-only extraction
 
-Status: accepted (2026-12-10); supersedes the output-format parts of [ADR-0011](ADR-0011-inkling-runtime-comparison.md) and [ADR-0012](ADR-0012-qwen4-strata.md); becomes part of freeze `exp001-freeze-strata-json-2` when tagged
+Status: accepted (2026-12-10); supersedes the output-format parts of [ADR-0011](ADR-0011-inkling-runtime-comparison.md) and [ADR-0012](ADR-0012-qwen4-strata.md); part of the freezes `exp001-freeze-strata-json-2` (Inkling B-textlayer) and `exp001-freeze-strata-json-3` (Inkling page image, Qwen4)
 
 ## Context
 

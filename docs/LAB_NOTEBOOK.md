@@ -2,6 +2,29 @@
 
 Chronological, newest first. Each entry: what was done, what was observed, what changed.
 
+## 2026-12-11 - Extensions completed; one report for all configurations
+
+Done
+- Under `exp001-freeze-strata-json-3` (commit `ad9994a`): `B-textlayer-qwen4-35b-a3b-compact-strata` and
+  `A-inkling2-mini-iq1-s-strata` completed. Every EXP-001 configuration now has a completed official run.
+- `omai report --release <file>`: one publication report across several freezes. The release file
+  (`experiments/EXP-001/releases/2026-12-11_exp001-all-configurations.json`) lists the freezes and, one line each,
+  every planned configuration or official attempt of those freezes that is not in the report, with the reason. The
+  report refuses an undeclared reservation, a planned configuration neither included nor declared, a run from an
+  unlisted freeze, or the same configuration twice; per-run checks (scoring provenance, reservations, shared OCR)
+  are unchanged.
+- `RESULTS.md`, the root README and the EXP-001 README now present all configurations by input; the MedGemma
+  follow-up section of the root README is folded into them.
+- In the two MedGemma B-OCR runs (official and dev), `ocr_source.path` named a local home directory; it now reads
+  `<repo>\...` like every other run, and both runs were rescored: every score file is byte-identical, only the
+  `run.json` digest in the score manifest changed.
+
+Observed
+- Qwen4-35B-A3B ran below Strata's stated memory requirement: 35.7% of the experts and the PLE table stayed on the
+  SSD (about 1,048 s of total disk wait over the run); its time per report is a property of this laptop.
+- The MedGemma plan was hashed from a working copy with CRLF line endings (the committed file is LF); the release
+  check accepts either and records which one matched.
+
 ## 2026-12-10 - Strata runs move to Strata's JSON mode
 
 Done
