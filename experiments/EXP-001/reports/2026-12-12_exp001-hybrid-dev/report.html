@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EXP-001 | Hybrid reviewers on LabSynth dev</title><style>body{font:1rem/1.55 system-ui;color:#172939;max-width:76rem;margin:auto;padding:1.5rem}h1,h2,caption{color:#123d50}section{overflow-x:auto;margin:2rem 0}table{border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:.5rem .75rem;border-bottom:1px solid #aebcc1;text-align:left}thead{background:#e8f1f3}caption{text-align:left;font-size:1.25rem;font-weight:bold}p{max-width:84ch}</style><main>
+<h1>EXP-001 | LabSynth v1 development split | Hybrid reviewer comparison</h1><p>24 coherent synthetic reports &middot; 632 reference rows &middot; Development evaluation</p>
+<p>Strict end-to-end, coherent documents. Silent = wrong or invented rows not marked for review, plus omitted rows.</p>
+<section tabindex="0" aria-label="Extraction quality"><table><caption>Extraction quality</caption><thead><tr><th scope="col">configuration</th><th scope="col">rows correct % [95% CI]</th><th scope="col">silent errors /100 rows [95% CI]</th><th scope="col">wrong flagged</th><th scope="col">review rows / report</th><th scope="col">review precision</th><th scope="col">critical</th><th scope="col">failed jobs</th></tr></thead><tbody>
+<tr><th scope="row">C-geo</th><td>98.3 [95.2-99.9]</td><td>0.00 [0.00-0.00]</td><td>81</td><td>3.50</td><td>0.96</td><td>91</td><td>0</td></tr>
+<tr><th scope="row">D-geo-ondemand-gemma4-e2b</th><td>99.4 [98.2-100.0]</td><td>0.00 [0.00-0.00]</td><td>63</td><td>2.75</td><td>0.95</td><td>67</td><td>0</td></tr>
+<tr><th scope="row">D-geo-always-gemma4-e2b</th><td>99.4 [97.9-100.0]</td><td>0.00 [0.00-0.00]</td><td>67</td><td>3.33</td><td>0.84</td><td>71</td><td>0</td></tr>
+<tr><th scope="row">D-geo-ondemand-qwen3.5-4b</th><td>99.4 [98.1-100.0]</td><td>0.00 [0.00-0.00]</td><td>37</td><td>1.67</td><td>0.93</td><td>41</td><td>0</td></tr>
+</tbody></table></section>
+<section tabindex="0" aria-label="Runtime and memory on the test PC"><table><caption>Runtime and memory on the test PC</caption><thead><tr><th scope="col">configuration</th><th scope="col">median s / report</th><th scope="col">docs with LLM request</th><th scope="col">requests</th><th scope="col">median output tokens / report</th><th scope="col">load s</th><th scope="col">peak VRAM MiB</th><th scope="col">server RSS GiB</th></tr></thead><tbody>
+<tr><th scope="row">C-geo</th><td>0.0</td><td>0%</td><td>0</td><td>0</td><td>0.0</td><td>n/a</td><td>n/a</td></tr>
+<tr><th scope="row">D-geo-ondemand-gemma4-e2b</th><td>4.7</td><td>100%</td><td>24</td><td>308</td><td>3.1</td><td>1801</td><td>2.85</td></tr>
+<tr><th scope="row">D-geo-always-gemma4-e2b</th><td>13.9</td><td>100%</td><td>24</td><td>912</td><td>3.1</td><td>1801</td><td>3.79</td></tr>
+<tr><th scope="row">D-geo-ondemand-qwen3.5-4b</th><td>4.7</td><td>100%</td><td>24</td><td>171</td><td>3.4</td><td>3537</td><td>5.79</td></tr>
+</tbody></table></section>
+<section tabindex="0" aria-label="Paired comparison with C-geo"><table><caption>Paired comparison with C-geo</caption><thead><tr><th scope="col">vs baseline</th><th scope="col">recoveries</th><th scope="col">regressions</th><th scope="col">net</th></tr></thead><tbody>
+<tr><th scope="row">D-geo-ondemand-gemma4-e2b</th><td>7</td><td>0</td><td>7</td></tr>
+<tr><th scope="row">D-geo-always-gemma4-e2b</th><td>7</td><td>0</td><td>7</td></tr>
+<tr><th scope="row">D-geo-ondemand-qwen3.5-4b</th><td>7</td><td>0</td><td>7</td></tr>
+</tbody></table></section>
+<section tabindex="0" aria-label="Execution failures"><table><caption>Execution failures</caption><thead><tr><th scope="col">configuration</th><th scope="col">refiner failures (first extraction kept)</th><th scope="col">jobs not ok</th></tr></thead><tbody>
+<tr><th scope="row">C-geo</th><td>0</td><td>0</td></tr>
+<tr><th scope="row">D-geo-ondemand-gemma4-e2b</th><td>0</td><td>0</td></tr>
+<tr><th scope="row">D-geo-always-gemma4-e2b</th><td>0</td><td>0</td></tr>
+<tr><th scope="row">D-geo-ondemand-qwen3.5-4b</th><td>0</td><td>0</td></tr>
+</tbody></table></section>
+<p>Decision rule: D-on-demand (silent errors reduction 0.00 /100 rows, 0% relative; gates silent_abs&gt;=0.5=no, silent_rel&gt;=25%=no, critical_not_more=no, review&lt;=2x=yes)</p>
+<section tabindex="0" aria-label="Error categories"><table><caption>Error categories</caption><thead><tr><th scope="col">configuration</th><th scope="col">analyte_wrong</th><th scope="col">context_wrong</th><th scope="col">misattribution</th><th scope="col">range_fabricated</th><th scope="col">range_missing</th><th scope="col">range_wrong</th><th scope="col">row_fabricated</th><th scope="col">row_omitted</th><th scope="col">unit_fabricated</th><th scope="col">unit_missing</th><th scope="col">unit_wrong</th><th scope="col">value_missing</th><th scope="col">value_wrong</th></tr></thead><tbody>
+<tr><th scope="row">C-geo</th><td>0</td><td>0</td><td>0</td><td>6</td><td>0</td><td>5</td><td>70</td><td>0</td><td>0</td><td>6</td><td>0</td><td>0</td><td>4</td></tr>
+<tr><th scope="row">D-geo-ondemand-gemma4-e2b</th><td>0</td><td>0</td><td>0</td><td>2</td><td>0</td><td>2</td><td>59</td><td>0</td><td>0</td><td>2</td><td>0</td><td>0</td><td>2</td></tr>
+<tr><th scope="row">D-geo-always-gemma4-e2b</th><td>0</td><td>0</td><td>0</td><td>2</td><td>0</td><td>2</td><td>63</td><td>0</td><td>0</td><td>3</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">D-geo-ondemand-qwen3.5-4b</th><td>0</td><td>0</td><td>0</td><td>4</td><td>0</td><td>0</td><td>33</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>4</td></tr>
+</tbody></table></section>
+<h2>Interpretation and scope</h2>
+<p>Development results for 24 coherent synthetic reports (632 reference rows). Both on-demand reviewers recovered seven rows versus C-geo with zero regressions. Qwen reduced flagged rows from 66 to 40 versus Gemma, at higher measured memory use. Review counts measure workload by proxy. Human review time and phone compatibility remain unmeasured.</p>
+<p>The original holdout is documented in ../2026-12-02_exp001-holdout/report.md. The fresh comparison of C-geo and both on-demand reviewers is pending. Freeze the implementations and evaluation before running it.</p>
+<h2>Proposed local benchmark</h2>
+<p>Use the same versioned synthetic PDFs, locked models and scorer across devices. Record device, OS, available memory, runtime, backend and quantization. For each configuration report attempted and completed jobs, startup failures, crashes and out-of-memory events. Record cold model load separately from warm end-to-end latency (median and p95); compare the first and last reports in repeated batches. Measure peak whole-app memory and GPU memory where exposed, and record thermal state and energy per batch where available. Keep unavailable metrics explicitly missing.</p>
+<p>For each device report strict row accuracy, silent errors per 100 reference rows, omissions, fabricated rows, review rows per report and paired recoveries/regressions against C-geo. Report numerators and denominators, including failed documents. Use document-level uncertainty intervals for quality comparisons. Record actual review time separately if measured by a human.</p>
+<p><a href="analysis.json">Aggregate data (JSON)</a> &middot; <a href="manifest.json">Run identifiers and checksums</a> &middot; <a href="../2026-12-02_exp001-holdout/report.html">Original holdout report</a></p></main></html>

@@ -66,3 +66,5 @@ Evaluate openly available AI models and local document-processing software for m
 Use the protocol and tagged configuration for historical experimental conditions; raw outputs, scorer and generated reports for measured claims; ADRs for decisions; the roadmap and selection programme for plans. When documents disagree, report the discrepancy rather than silently reconciling historical evidence. A reported follow-up is not automatically equivalent to a frozen run. New experiments and documents should be linked from this index, with evidence class, version and status; retain old references and update the status when new evidence is published.
 
 For coding-agent instructions see [AGENTS.md](../AGENTS.md). For compact navigation see [llms.txt](../llms.txt).
+
+- [EXP-001 hybrid reviewers, LabSynth v1 dev, 2026-12-12](../experiments/EXP-001/reports/2026-12-12_exp001-hybrid-dev/report.html) (development evaluation, fresh comparison pending).

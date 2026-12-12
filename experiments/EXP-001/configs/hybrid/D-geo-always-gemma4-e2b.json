@@ -1,0 +1,14 @@
+{
+  "id": "D-geo-always-gemma4-e2b",
+  "pipeline": "D-hybrid",
+  "description": "C-geo + refine-1 (Gemma 4 E2B, constrained d-delta-1 edits) + deterministic merge-1. Routing: always.",
+  "routing": "always",
+  "theta": 0.5,
+  "model_config": "experiments/EXP-001/configs/models/gemma4-e2b-it-ud-q4_k_xl.json",
+  "runtime_config": "experiments/EXP-001/configs/runtime-llamacpp-b12686.json",
+  "prompt": "experiments/EXP-001/prompts/refine-v2.md",
+  "output_schema": "extraction-1",
+  "delta_schema": "d-delta-1",
+  "renditions": ["pdf"],
+  "decoding": {"max_tokens": 4096, "seed": 42, "timeout_s": 900}
+}

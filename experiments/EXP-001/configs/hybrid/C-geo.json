@@ -1,0 +1,9 @@
+{
+  "id": "C-geo",
+  "pipeline": "D-hybrid",
+  "description": "Native PDF text layer -> geometric reader geo-reader-1 -> geo-map-1 -> checks-1 (recorded, rows flagged for review). No model.",
+  "routing": "none",
+  "theta": 0.5,
+  "output_schema": "extraction-1",
+  "renditions": ["pdf"]
+}

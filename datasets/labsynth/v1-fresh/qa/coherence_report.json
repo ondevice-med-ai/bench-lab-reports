@@ -1,0 +1,192 @@
+{
+  "rule_set": "omai.synth.coherence",
+  "contents": [
+    {
+      "content_id": "C101",
+      "kind": "coherent",
+      "violations": [],
+      "anomalies_detectable_by_rules": {}
+    },
+    {
+      "content_id": "C102",
+      "kind": "coherent",
+      "violations": [],
+      "anomalies_detectable_by_rules": {}
+    },
+    {
+      "content_id": "C103",
+      "kind": "coherent",
+      "violations": [],
+      "anomalies_detectable_by_rules": {}
+    },
+    {
+      "content_id": "C104",
+      "kind": "coherent",
+      "violations": [],
+      "anomalies_detectable_by_rules": {}
+    },
+    {
+      "content_id": "C105",
+      "kind": "coherent",
+      "violations": [],
+      "anomalies_detectable_by_rules": {}
+    },
+    {
+      "content_id": "C106",
+      "kind": "coherent",
+      "violations": [],
+      "anomalies_detectable_by_rules": {}
+    },
+    {
+      "content_id": "X101",
+      "kind": "anomalous",
+      "violations": [
+        {
+          "rule": "plausible_envelope",
+          "keys": [
+            "HGB"
+          ],
+          "detail": "141.0 outside 3-22"
+        },
+        {
+          "rule": "plausible_envelope",
+          "keys": [
+            "K"
+          ],
+          "detail": "12.8 outside 1.5-9.0"
+        },
+        {
+          "rule": "flag_matches_range",
+          "keys": [
+            "GLU"
+          ],
+          "detail": "value 152 flag None"
+        },
+        {
+          "rule": "plausible_envelope",
+          "keys": [
+            "CA"
+          ],
+          "detail": "104.0 outside 4-18"
+        },
+        {
+          "rule": "mch_hgb_rbc",
+          "keys": [
+            "MCH",
+            "HGB",
+            "RBC"
+          ],
+          "detail": "MCH != Hb*10/RBC"
+        },
+        {
+          "rule": "anion_gap",
+          "keys": [
+            "AGAP",
+            "NA",
+            "K",
+            "CL",
+            "HCO3"
+          ],
+          "detail": "AG mismatch"
+        },
+        {
+          "rule": "ckd_epi_2021",
+          "keys": [
+            "EGFR",
+            "CREA"
+          ],
+          "detail": "calc 25.0 vs >90"
+        }
+      ],
+      "anomalies_detectable_by_rules": {
+        "X101-a1": true,
+        "X101-a2": true,
+        "X101-a3": true,
+        "X101-a4": true,
+        "X101-a5": true
+      }
+    },
+    {
+      "content_id": "X102",
+      "kind": "anomalous",
+      "violations": [
+        {
+          "rule": "plausible_envelope",
+          "keys": [
+            "HCT"
+          ],
+          "detail": "95.0 outside 10-75"
+        },
+        {
+          "rule": "plausible_envelope",
+          "keys": [
+            "NA"
+          ],
+          "detail": "14 outside 100-180"
+        },
+        {
+          "rule": "flag_matches_range",
+          "keys": [
+            "UREA"
+          ],
+          "detail": "value 6.5 flag H"
+        },
+        {
+          "rule": "rbc_hct_mcv",
+          "keys": [
+            "RBC",
+            "HCT",
+            "MCV"
+          ],
+          "detail": "RBC != Hct*10/MCV"
+        },
+        {
+          "rule": "differential_sum",
+          "keys": [
+            "NEUT_PCT",
+            "LYMPH_PCT",
+            "MONO_PCT",
+            "EOS_PCT",
+            "BASO_PCT"
+          ],
+          "detail": "sum 112.0"
+        },
+        {
+          "rule": "absolute_count",
+          "keys": [
+            "NEUT_ABS",
+            "NEUT_PCT",
+            "WBC"
+          ],
+          "detail": "NEUT abs"
+        },
+        {
+          "rule": "anion_gap",
+          "keys": [
+            "AGAP",
+            "NA",
+            "K",
+            "CL",
+            "HCO3"
+          ],
+          "detail": "AG mismatch"
+        },
+        {
+          "rule": "ckd_epi_2021",
+          "keys": [
+            "EGFR",
+            "CREA"
+          ],
+          "detail": "calc 24.3 vs >90"
+        }
+      ],
+      "anomalies_detectable_by_rules": {
+        "X102-a1": true,
+        "X102-a2": true,
+        "X102-a3": true,
+        "X102-a4": true,
+        "X102-a5": true
+      }
+    }
+  ]
+}

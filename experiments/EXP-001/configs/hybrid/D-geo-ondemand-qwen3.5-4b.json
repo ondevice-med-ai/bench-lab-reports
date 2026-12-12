@@ -1,0 +1,14 @@
+{
+  "id": "D-geo-ondemand-qwen3.5-4b",
+  "pipeline": "D-hybrid",
+  "description": "C-geo + refine-1 (Qwen3.5-4B, constrained d-delta-1 edits) + deterministic merge-1. Routing: on_demand.",
+  "routing": "on_demand",
+  "theta": 0.5,
+  "model_config": "experiments/EXP-001/configs/models/qwen3.5-4b-ud-q4_k_xl.json",
+  "runtime_config": "experiments/EXP-001/configs/runtime-llamacpp-b12686.json",
+  "prompt": "experiments/EXP-001/prompts/refine-v2.md",
+  "output_schema": "extraction-1",
+  "delta_schema": "d-delta-1",
+  "renditions": ["pdf"],
+  "decoding": {"max_tokens": 4096, "seed": 42, "timeout_s": 900}
+}

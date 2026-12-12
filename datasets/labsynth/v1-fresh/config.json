@@ -1,0 +1,91 @@
+{
+  "dataset": "labsynth",
+  "version": "1.0.0-fresh1",
+  "generator": "labsynth-1",
+  "description": "Fresh test set for EXP-001 D: new contents generated with the unchanged labsynth-1 generator and a new master seed (20261212), same four layouts and renditions as labsynth v1. Generated before any D component was run on it.",
+  "master_seed": 20261212,
+  "contents": [
+    {
+      "id": "C101",
+      "kind": "coherent"
+    },
+    {
+      "id": "C102",
+      "kind": "coherent"
+    },
+    {
+      "id": "C103",
+      "kind": "coherent"
+    },
+    {
+      "id": "C104",
+      "kind": "coherent"
+    },
+    {
+      "id": "C105",
+      "kind": "coherent"
+    },
+    {
+      "id": "C106",
+      "kind": "coherent"
+    },
+    {
+      "id": "X101",
+      "kind": "anomalous"
+    },
+    {
+      "id": "X102",
+      "kind": "anomalous"
+    }
+  ],
+  "splits": {
+    "fresh": [
+      "C101",
+      "C102",
+      "C103",
+      "C104",
+      "C105",
+      "C106",
+      "X101",
+      "X102"
+    ]
+  },
+  "layouts": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+  ],
+  "renditions": {
+    "pdf": "native vector PDF with text layer",
+    "png": "clean raster of the native PDF, one PNG per page",
+    "scan": "simulated scan of the clean raster (grey, skew, blur, noise, JPEG), one JPEG per page (the JPEG round-trip is part of the degradation)"
+  },
+  "raster_dpi": 200,
+  "scan": {
+    "rotation_deg": [
+      -1.5,
+      1.5
+    ],
+    "blur_radius": [
+      0.4,
+      1.0
+    ],
+    "noise_sigma": [
+      4.0,
+      10.0
+    ],
+    "contrast": [
+      0.85,
+      1.0
+    ],
+    "brightness": [
+      -12,
+      6
+    ],
+    "jpeg_quality": [
+      55,
+      75
+    ]
+  }
+}

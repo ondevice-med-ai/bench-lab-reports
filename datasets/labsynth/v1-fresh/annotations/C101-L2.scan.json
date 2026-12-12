@@ -1,0 +1,15 @@
+{
+  "doc_id": "C101-L2",
+  "seed": 3099819014,
+  "pages": [
+    {
+      "page": 1,
+      "rotation_deg": 0.213,
+      "blur_radius": 0.744,
+      "noise_sigma": 6.834,
+      "contrast": 0.859,
+      "brightness": -10.797,
+      "jpeg_quality": 73
+    }
+  ]
+}

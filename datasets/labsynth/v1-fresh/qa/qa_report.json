@@ -1,0 +1,327 @@
+{
+  "n_documents": 32,
+  "n_failed": 0,
+  "n_fields_checked": 4428,
+  "documents": [
+    {
+      "doc_id": "C101-L1",
+      "ok": true,
+      "n_fields": 137,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C101-L2",
+      "ok": true,
+      "n_fields": 137,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C101-L3",
+      "ok": true,
+      "n_fields": 137,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C101-L4",
+      "ok": true,
+      "n_fields": 137,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C102-L1",
+      "ok": true,
+      "n_fields": 126,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C102-L2",
+      "ok": true,
+      "n_fields": 126,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C102-L3",
+      "ok": true,
+      "n_fields": 132,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C102-L4",
+      "ok": true,
+      "n_fields": 126,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C103-L1",
+      "ok": true,
+      "n_fields": 125,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C103-L2",
+      "ok": true,
+      "n_fields": 125,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C103-L3",
+      "ok": true,
+      "n_fields": 125,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C103-L4",
+      "ok": true,
+      "n_fields": 125,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C104-L1",
+      "ok": true,
+      "n_fields": 155,
+      "n_pages": 2,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C104-L2",
+      "ok": true,
+      "n_fields": 155,
+      "n_pages": 2,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C104-L3",
+      "ok": true,
+      "n_fields": 155,
+      "n_pages": 2,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C104-L4",
+      "ok": true,
+      "n_fields": 155,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C105-L1",
+      "ok": true,
+      "n_fields": 153,
+      "n_pages": 2,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C105-L2",
+      "ok": true,
+      "n_fields": 153,
+      "n_pages": 2,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C105-L3",
+      "ok": true,
+      "n_fields": 153,
+      "n_pages": 2,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C105-L4",
+      "ok": true,
+      "n_fields": 153,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C106-L1",
+      "ok": true,
+      "n_fields": 133,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C106-L2",
+      "ok": true,
+      "n_fields": 133,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C106-L3",
+      "ok": true,
+      "n_fields": 141,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "C106-L4",
+      "ok": true,
+      "n_fields": 133,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "X101-L1",
+      "ok": true,
+      "n_fields": 136,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "X101-L2",
+      "ok": true,
+      "n_fields": 136,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "X101-L3",
+      "ok": true,
+      "n_fields": 143,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "X101-L4",
+      "ok": true,
+      "n_fields": 136,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "X102-L1",
+      "ok": true,
+      "n_fields": 134,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "X102-L2",
+      "ok": true,
+      "n_fields": 134,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "X102-L3",
+      "ok": true,
+      "n_fields": 145,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    },
+    {
+      "doc_id": "X102-L4",
+      "ok": true,
+      "n_fields": 134,
+      "n_pages": 1,
+      "failures": [],
+      "missing_paths": [],
+      "unexpected_paths": [],
+      "text_mismatch": []
+    }
+  ]
+}

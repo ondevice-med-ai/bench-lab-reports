@@ -1,0 +1,35 @@
+{
+  "experiment": "EXP-001",
+  "split": "dev",
+  "dataset": "datasets/labsynth/v1",
+  "dataset_manifest_sha256": "95a6c2ffb5180aabf54e42d9436ec7e08ee0ddb0b67defb5b0ecb1770864ad5e",
+  "analysis_script_sha256": "b090b382f7186e17d5933277c12d705b032b551cbe7a046fb38261f57efe4ea9",
+  "archival_checkout_base": "abd3c2fb15e9dbb42e76c605a427dc53bc47dd0c",
+  "runs": [
+    {
+      "id": "20261212T100034Z_C-geo_dev_d6e4c6",
+      "metadata_sha256": "77be83c898a4f85fa48e9302bb0a7f030d5bc6d058988272ccb6ae7b2106fce8",
+      "jobs_sha256": "a4589b98293069d50469a833ae7e882c2e4d18994408caee00838847130d38dd"
+    },
+    {
+      "id": "20261212T100050Z_D-geo-ondemand-gemma4-e2b_dev_571d0b",
+      "metadata_sha256": "edd33e2f06a5f2625c204c5baa59d16091bb022e1790ccaa3ed71da2ca641c1a",
+      "jobs_sha256": "a4589b98293069d50469a833ae7e882c2e4d18994408caee00838847130d38dd"
+    },
+    {
+      "id": "20261212T100405Z_D-geo-always-gemma4-e2b_dev_08930f",
+      "metadata_sha256": "adcd5fa73120f5630d6edec251bc2e9377aa9d4690c233fd04f7e2bc66bda539",
+      "jobs_sha256": "a4589b98293069d50469a833ae7e882c2e4d18994408caee00838847130d38dd"
+    },
+    {
+      "id": "20261212T101848Z_D-geo-ondemand-qwen3.5-4b_dev_a260cf",
+      "metadata_sha256": "606c08f01099c824a78ec3b404453be4325b88bf2baa3a0203a3e68ca30fc780",
+      "jobs_sha256": "a4589b98293069d50469a833ae7e882c2e4d18994408caee00838847130d38dd"
+    }
+  ],
+  "files": {
+    "analysis.md": "74e065827e6f555729a830f6e6461311bf9c20ef2ab3ec805b02be29d8a7c88d",
+    "analysis.json": "bce572cc37626536c252a91d413d70c8877bc7294ee6be68b07a69498a2e4169",
+    "report.html": "ea8e72edec808d77649912d5403e59332dfddf6eaec52875a17b82c572f256e9"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "doc_id": "X101-L1",
+  "seed": 2182927469,
+  "pages": [
+    {
+      "page": 1,
+      "rotation_deg": 0.411,
+      "blur_radius": 0.429,
+      "noise_sigma": 7.144,
+      "contrast": 0.989,
+      "brightness": -0.424,
+      "jpeg_quality": 65
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "doc_id": "C106-L2",
+  "seed": 94205380,
+  "pages": [
+    {
+      "page": 1,
+      "rotation_deg": -0.816,
+      "blur_radius": 0.742,
+      "noise_sigma": 4.55,
+      "contrast": 0.986,
+      "brightness": -10.795,
+      "jpeg_quality": 58
+    }
+  ]
+}

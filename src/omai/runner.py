@@ -10,7 +10,7 @@ Implemented pipelines (local runtimes: llama.cpp, or Strata where a run config n
 * ``B-OCR``       PNG/scan page images -> OCR artifact -> coordinate-preserving text -> LLM (no vision projector)
                   -> JSON. OCR artifacts are immutable raw evidence stored before the LLM request.
 * ``C-ocr-rules`` persisted shared OCR artifact -> conservative geometric table rules -> JSON; no model.
-Family D is not implemented yet (see experiments/EXP-001/PROTOCOL.md).
+Family D (pdf rendition) runs through ``omai d-run`` (``omai.hybrid.run_d``).
 
 Validity safeguards enforced here:
 * systems only receive files from ``<dataset>/docs``; ground truth is read by the scorer afterwards;
@@ -343,7 +343,7 @@ def _verify_input_documents(dataset: Path, manifest: dict, pipeline: str,
                     range(1, documents[doc_id]["n_pages"] + 1)):
                 raise SystemExit(f"missing or unexpected pages for {doc_id}")
         else:
-            if pipeline != "B-textlayer" or rendition != "pdf":
+            if pipeline not in ("B-textlayer", "D-hybrid") or rendition != "pdf":
                 raise SystemExit(
                     "implemented pipelines: A (png/scan), B-textlayer (pdf), B-OCR/C-ocr-rules (png/scan)"
                 )
@@ -1151,7 +1151,7 @@ def register(sub) -> None:
     p = sub.add_parser("run", help="run a pipeline configuration on a dataset split (then score it)")
     p.add_argument("--config", required=True, help="experiments/EXP-001/configs/runs/<id>.json")
     p.add_argument("--dataset", default="datasets/labsynth/v1")
-    p.add_argument("--split", default="dev", choices=["dev", "holdout", "external"])
+    p.add_argument("--split", default="dev", choices=["dev", "holdout", "external", "fresh"])
     p.add_argument("--out", default=None,
                    help="parent directory (default experiments/EXP-001/runs/{dev,official,external})")
     p.add_argument("--docs", default=None, help="comma-separated doc ids (default: whole split)")

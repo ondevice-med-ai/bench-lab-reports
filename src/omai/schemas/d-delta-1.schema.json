@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ondevice-med-ai/ondevice-med-ai/schemas/d-delta-1.schema.json",
+  "title": "omai D refiner edit list v1",
+  "description": "Edits proposed by the refiner of pipeline D to the first (deterministic) extraction. Transcription only: every non-null field must be printed on the cited source lines. An empty list keeps every row.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["edits"],
+  "properties": {
+    "edits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action", "row_id", "evidence_line_ids", "analyte", "value", "unit", "reference_range", "flag"],
+        "properties": {
+          "action": {"type": "string", "enum": ["replace", "drop", "add"]},
+          "row_id": {"type": ["string", "null"], "description": "Row to replace or drop; null for add."},
+          "evidence_line_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "analyte": {"type": ["string", "null"]},
+          "value": {"type": ["string", "null"]},
+          "unit": {"type": ["string", "null"]},
+          "reference_range": {"type": ["string", "null"]},
+          "flag": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}

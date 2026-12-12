@@ -15,6 +15,7 @@ def main(argv: list[str] | None = None) -> int:
 
     from . import envinfo, fetch, report, runner
     from .external import gritworks
+    from .hybrid import run_d
     from .scoring import cli as scoring_cli
     from .synth import cli as synth_cli
 
@@ -25,6 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     fetch.register(sub)
     runner.register(sub)
     gritworks.register(sub)
+    run_d.register(sub)
 
     args = parser.parse_args(argv)
     return int(args.func(args) or 0)
