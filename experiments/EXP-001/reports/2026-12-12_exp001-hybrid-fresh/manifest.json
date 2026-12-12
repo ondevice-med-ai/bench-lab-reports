@@ -1,0 +1,41 @@
+{
+  "experiment": "EXP-001",
+  "split": "fresh",
+  "freeze_commit": "acdb120545c20a01e11c79104985df6429ba3997",
+  "lock_sha256": "e6b8aaf5b0d94e58ccf33e75af2fcbc567be5575c370a9a3930caebc556374dc",
+  "dataset_manifest_sha256": "2394d1a35010c1fc45e587feb70c31dd15cc25b7178999c0fbffe97114355a94",
+  "runs": [
+    {
+      "id": "20261212T111319Z_C-geo_fresh_21edef",
+      "config": "C-geo",
+      "metadata_sha256": "7e01c6973a6e1af729a783f565a7f8233a82645c4c1904d140bf07489a1d8b79",
+      "jobs_sha256": "950de35fe35ceb6d36d7e040925fd8023bf05e61807723ab70f703cdf14e5215",
+      "attempted": 32,
+      "completed": 32,
+      "refiner_failures": 0
+    },
+    {
+      "id": "20261212T111339Z_D-geo-ondemand-gemma4-e2b_fresh_d7880d",
+      "config": "D-geo-ondemand-gemma4-e2b",
+      "metadata_sha256": "8844ea48f241769c74e2f3757606b02de814c3a05aebcdbf4063e224b81e3989",
+      "jobs_sha256": "950de35fe35ceb6d36d7e040925fd8023bf05e61807723ab70f703cdf14e5215",
+      "attempted": 32,
+      "completed": 32,
+      "refiner_failures": 0
+    },
+    {
+      "id": "20261212T111724Z_D-geo-ondemand-qwen3.5-4b_fresh_796a7a",
+      "config": "D-geo-ondemand-qwen3.5-4b",
+      "metadata_sha256": "98adaea15e2490f590bd1ec48d1889b144c098d1e1e2a70fd93fedafc07b816d",
+      "jobs_sha256": "950de35fe35ceb6d36d7e040925fd8023bf05e61807723ab70f703cdf14e5215",
+      "attempted": 32,
+      "completed": 32,
+      "refiner_failures": 0
+    }
+  ],
+  "files": {
+    "analysis.md": "eec756d235e65d9d2b62be3d89d644f763003a0981cd3c316261c62accbb5800",
+    "analysis.json": "a826aac835dc83e2487ba701e4bcb163e70565a143415dbab17215ac09d1cc36",
+    "report.html": "c4fb3b32f06e897a7f1a2b2f471df34da2d84839b90305cea74f47124e8b4a12"
+  }
+}

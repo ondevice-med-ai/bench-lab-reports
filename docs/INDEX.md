@@ -67,4 +67,6 @@ Use the protocol and tagged configuration for historical experimental conditions
 
 For coding-agent instructions see [AGENTS.md](../AGENTS.md). For compact navigation see [llms.txt](../llms.txt).
 
-- [EXP-001 hybrid reviewers, LabSynth v1 dev, 2026-12-12](../experiments/EXP-001/reports/2026-12-12_exp001-hybrid-dev/report.html) (development evaluation, fresh comparison pending).
+- [EXP-001 hybrid reviewers, LabSynth v1 dev, 2026-12-12](../experiments/EXP-001/reports/2026-12-12_exp001-hybrid-dev/report.html) (development evaluation).
+
+- [EXP-001 hybrid reviewers, LabSynth fresh, 2026-12-12](../experiments/EXP-001/reports/2026-12-12_exp001-hybrid-fresh/report.html) (locked synthetic evaluation on one laptop).

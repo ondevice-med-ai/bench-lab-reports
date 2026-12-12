@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EXP-001 | Hybrid reviewers on LabSynth fresh</title><style>body{font:1rem/1.55 system-ui;color:#172939;max-width:76rem;margin:auto;padding:1.5rem}h1,h2,caption{color:#123d50}section{overflow-x:auto;margin:2rem 0}table{border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:.5rem .75rem;border-bottom:1px solid #aebcc1;text-align:left}thead{background:#e8f1f3}caption{text-align:left;font-size:1.25rem;font-weight:bold}p{max-width:84ch}</style><main><h1>EXP-001 | Hybrid reviewers on LabSynth fresh</h1><p>Both reviewers correctly extracted all 720 reference rows, recovering two reference ranges over C-geo with zero regressions. Gemma produced 89 extra rows and Qwen produced 49; all were flagged. Including one correct row flagged by each reviewer, the review queue fell from 90 rows with Gemma to 50 with Qwen (44.4% fewer). Phone compatibility and actual human review time remain unmeasured.</p><p>Full-run completions: C-geo 32/32, D-geo-ondemand-gemma4-e2b 32/32, D-geo-ondemand-qwen3.5-4b 32/32. The prespecified primary analysis includes 24 coherent synthetic PDFs (6 underlying contents in four layouts, 720 reference rows). The other eight synthetic PDFs are outside the primary denominator. New contents use the same generator and layouts as development. Timing and memory refer to a plugged-in Windows 11 PC with a GeForce RTX 4050 Laptop GPU. VRAM is the observed device peak and RSS is the server process tree. Review counts are a proxy for human effort.</p>
+<section tabindex="0" aria-label="Extraction quality"><table><caption>Extraction quality</caption>
+<thead><tr><th scope="col">configuration</th><th scope="col">rows correct % [95% CI]</th><th scope="col">silent errors /100 rows [95% CI]</th><th scope="col">wrong flagged</th><th scope="col">review rows / report</th><th scope="col">review precision</th><th scope="col">critical</th><th scope="col">failed jobs</th></tr></thead><tbody>
+<tr><th scope="row">C-geo</th><td>99.7 [99.4-100.0]</td><td>0.00 [0.00-0.00]</td><td>99</td><td>4.17</td><td>0.99</td><td>99</td><td>0</td></tr>
+<tr><th scope="row">D-geo-ondemand-gemma4-e2b</th><td>100.0 [100.0-100.0]</td><td>0.00 [0.00-0.00]</td><td>89</td><td>3.75</td><td>0.99</td><td>89</td><td>0</td></tr>
+<tr><th scope="row">D-geo-ondemand-qwen3.5-4b</th><td>100.0 [100.0-100.0]</td><td>0.00 [0.00-0.00]</td><td>49</td><td>2.08</td><td>0.98</td><td>49</td><td>0</td></tr>
+</tbody></table></section>
+<section tabindex="0" aria-label="Runtime and memory"><table><caption>Runtime and memory</caption>
+<thead><tr><th scope="col">configuration</th><th scope="col">median s / report</th><th scope="col">docs with LLM request</th><th scope="col">requests</th><th scope="col">median output tokens / report</th><th scope="col">load s</th><th scope="col">peak VRAM MiB</th><th scope="col">server RSS GiB</th></tr></thead><tbody>
+<tr><th scope="row">C-geo</th><td>0.0</td><td>0%</td><td>0</td><td>0</td><td>0.0</td><td>n/a</td><td>n/a</td></tr>
+<tr><th scope="row">D-geo-ondemand-gemma4-e2b</th><td>5.7</td><td>100%</td><td>24</td><td>404</td><td>3.0</td><td>1801</td><td>2.78</td></tr>
+<tr><th scope="row">D-geo-ondemand-qwen3.5-4b</th><td>6.1</td><td>100%</td><td>24</td><td>225</td><td>3.5</td><td>3537</td><td>5.94</td></tr>
+</tbody></table></section>
+<section tabindex="0" aria-label="Paired comparison with C-geo"><table><caption>Paired comparison with C-geo</caption>
+<thead><tr><th scope="col">vs baseline</th><th scope="col">recoveries</th><th scope="col">regressions</th><th scope="col">net</th></tr></thead><tbody>
+<tr><th scope="row">D-geo-ondemand-gemma4-e2b</th><td>2</td><td>0</td><td>2</td></tr>
+<tr><th scope="row">D-geo-ondemand-qwen3.5-4b</th><td>2</td><td>0</td><td>2</td></tr>
+</tbody></table></section>
+<section tabindex="0" aria-label="Failures on coherent reports"><table><caption>Failures on coherent reports</caption>
+<thead><tr><th scope="col">configuration</th><th scope="col">refiner failures (first extraction kept)</th><th scope="col">jobs not ok</th></tr></thead><tbody>
+<tr><th scope="row">C-geo</th><td>0</td><td>0</td></tr>
+<tr><th scope="row">D-geo-ondemand-gemma4-e2b</th><td>0</td><td>0</td></tr>
+<tr><th scope="row">D-geo-ondemand-qwen3.5-4b</th><td>0</td><td>0</td></tr>
+</tbody></table></section>
+<section tabindex="0" aria-label="Critical error categories"><table><caption>Critical error categories</caption>
+<thead><tr><th scope="col">configuration</th><th scope="col">analyte_wrong</th><th scope="col">context_wrong</th><th scope="col">misattribution</th><th scope="col">range_fabricated</th><th scope="col">range_missing</th><th scope="col">range_wrong</th><th scope="col">row_fabricated</th><th scope="col">row_omitted</th><th scope="col">unit_fabricated</th><th scope="col">unit_missing</th><th scope="col">unit_wrong</th><th scope="col">value_missing</th><th scope="col">value_wrong</th></tr></thead><tbody>
+<tr><th scope="row">C-geo</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>2</td><td>97</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">D-geo-ondemand-gemma4-e2b</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>89</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">D-geo-ondemand-qwen3.5-4b</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>49</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+</tbody></table></section>
+<p>Silent errors include incorrect or fabricated rows left unflagged and all omitted reference rows. Uncertainty intervals resample underlying contents.</p><p>Freeze commit <code>acdb120545c20a01e11c79104985df6429ba3997</code></p><p><a href="analysis.json">Results (JSON)</a> &middot; <a href="analysis.md">Full report (Markdown)</a> &middot; <a href="manifest.json">Run manifest</a> &middot; <a href="../2026-12-12_exp001-hybrid-dev/report.html">Development comparison</a></p></main></html>
