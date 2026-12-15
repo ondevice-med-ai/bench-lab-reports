@@ -250,7 +250,8 @@ def run(config_path: Path, dataset: Path, split: str, out_root: Path, docs: list
             try:
                 if sha256(pdf) != listed.get(rel):
                     raise RuntimeError(f"document changed after planning: {rel}")
-                output, trace, timing = run_document(pdf, mode, prompt, refiner if use_llm else None, theta)
+                output, trace, timing = run_document(pdf, mode, prompt, refiner if use_llm else None, theta,
+                                                      wrapped_ranges=cfg.get("wrapped_ranges", False))
                 n_pages = _source_page_count(manifest, doc_id)
                 timing["end_to_end_s_per_page"] = _per_page_seconds(timing["end_to_end_s"], n_pages)
                 resp = current.get("response")

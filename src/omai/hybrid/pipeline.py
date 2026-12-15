@@ -8,11 +8,13 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
-from dataclasses import asdict
+from contextlib import AbstractContextManager, nullcontext
+from dataclasses import asdict, replace
 from pathlib import Path
 
 from ..geo import read_pdf
 from .checks import DEFAULT_THETA, run_checks
+from .continuations import PREFACE_TIMESTAMP, attach_wrapped_ranges, preface_timestamps
 from .mapper import map_document, to_result
 from .merge import MERGE_ID, merge, outcome_dict
 from .refine import REFINE_ID, build_messages, parse_edits, render_input
@@ -27,12 +29,22 @@ def empty_output() -> dict:
 
 
 def run_document(pdf: Path, mode: str, prompt: str | None, refiner: Callable[[list[dict]], dict] | None,
-                 theta: float = DEFAULT_THETA) -> tuple[dict, dict, dict]:
-    """Return (extraction-1 output, D trace, timings)."""
+                 theta: float = DEFAULT_THETA, *, wrapped_ranges: bool = False,
+                 reader_lock: AbstractContextManager | None = None,
+                 row_provenance: bool = False) -> tuple[dict, dict, dict]:
+    """Return (extraction-1 output, D trace, timings).
+
+    ``row_provenance`` adds ``trace["output_rows"]``: the row id and text-line ids of every output row, in the order
+    of ``output["results"]`` (repaired and added rows included). Off by default, so existing traces are unchanged.
+    """
     t0 = time.perf_counter()
-    doc = read_pdf(pdf)
+    with reader_lock if reader_lock is not None else nullcontext():
+        doc = read_pdf(pdf)
     t_read = time.perf_counter()
     rows = map_document(doc)
+    attachments = []
+    if wrapped_ranges:
+        rows, attachments = attach_wrapped_ranges(doc, rows)
     row_sig, extra = run_checks(doc, rows, theta)
     decision = decide(mode, rows, row_sig, extra, doc)
     t_checks = time.perf_counter()
@@ -46,6 +58,8 @@ def run_document(pdf: Path, mode: str, prompt: str | None, refiner: Callable[[li
                    "signals": {rid: [asdict(s) for s in sig] for rid, sig in row_sig.items() if sig},
                    "extra_signals": [asdict(s) for s in extra],
                    "route": decision.to_dict(), "refiner": None}
+    if wrapped_ranges:
+        trace["range_attachments"] = attachments
     edits: list | None = []
     llm_s = 0.0
     if decision.call:
@@ -69,8 +83,17 @@ def run_document(pdf: Path, mode: str, prompt: str | None, refiner: Callable[[li
     out_rows, outcomes, rejected = merge(doc, rows, row_sig, edits,
                                          decision.row_ids if decision.call else [],
                                          decision.line_ids if decision.call else [])
+    if attachments and decision.scope != "document":
+        timestamps = preface_timestamps(doc, out_rows)
+        outcomes = [
+            replace(o, status="unresolved", signals_after=[*o.signals_after, PREFACE_TIMESTAMP])
+            if o.status == "kept" and o.row_id in timestamps else o
+            for o in outcomes
+        ]
     t_merge = time.perf_counter()
     trace["rejected_edits"] = rejected
+    if row_provenance:
+        trace["output_rows"] = [{"row_id": r.row_id, "line_ids": list(r.line_ids)} for r in out_rows]
     trace["outcomes"] = [outcome_dict(o) for o in outcomes]
     trace["refiner_failed"] = bool(decision.call and edits is None)
     trace["status_counts"] = {s: sum(o.status == s for o in outcomes)
