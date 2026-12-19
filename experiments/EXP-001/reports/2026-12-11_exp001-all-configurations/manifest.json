@@ -1,11 +1,11 @@
 {
  "report_code": {
   "file": "report.py",
-  "sha256": "7ad35adf161be830fc114261e30190c58f77257ff269ac91ee18ae5e57aee5b7"
+  "sha256": "9e116f3c3005b3a8338c503d7b6afeec403b58ef33d9e4ff73f3455fd965759a"
  },
  "scorer_version": "1.0.0",
  "git": {
-  "commit": "c3f9989d1770c6779082b493cceaa35e4b50eb03",
+  "commit": "62ff67871bb92c6bc629e710ec6e6bc0d4c3739e",
   "dirty": false
  },
  "score_manifests": {
@@ -27,8 +27,8 @@
  },
  "official_attempts_under_freeze": [],
  "outputs": {
-  "figure.png": "73f0e97e2454ddca7cadde0517d78728f7750da6355df99ab79b7668ec5cf1ce",
-  "report.html": "aaed976446bbee8433dc9471711eb4bd1a2ead6451c360587e79b3227202ab2c",
+  "figure.png": "e5018a3336ac3381ae00885f619d1fc738c91dcb557cd0f1c2ecfa80280a394e",
+  "report.html": "bfc8d65cfc2f32ecd58fadcdac8be7417783ba4847e88476d7d6d7ee63d8fb46",
   "report.md": "96dcefdf3165f7152562e7f52eda504f903ad85f47171674dc2f3073a284e5cf",
   "results.csv": "41ada9b4f6a31303cb6ccf834700000866cdd1d37374a6b0fea252ecc9e194a4",
   "results.json": "cc9b1f592a0198f350885b6f209e40b0c74b7e19318acf691b1fe73ccb9f473f"
