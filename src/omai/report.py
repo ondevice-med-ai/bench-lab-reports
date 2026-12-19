@@ -376,10 +376,10 @@ def figure(headline: list[dict], cost: list[dict], colours: dict[str, str], out:
     plt.close(fig)
 
 
-INPUT_MODES = (("B-textlayer", "PDF text â†’ model"), ("B-ocr", "OCR text â†’ model"),
-               ("C-", "OCR text â†’ rules"), ("A-", "page image â†’ vision model"))
-MODE_COLOURS = {"PDF text â†’ model": SERIES[0], "OCR text â†’ model": SERIES[3],
-                "OCR text â†’ rules": SERIES[6], "page image â†’ vision model": SERIES[1]}
+INPUT_MODES = (("B-textlayer", "PDF text → model"), ("B-ocr", "OCR text → model"),
+               ("C-", "OCR text → rules"), ("A-", "page image → vision model"))
+MODE_COLOURS = {"PDF text → model": SERIES[0], "OCR text → model": SERIES[3],
+                "OCR text → rules": SERIES[6], "page image → vision model": SERIES[1]}
 
 
 def run_meta(r: dict, kinds: dict[str, str] | None = None) -> dict:
@@ -422,7 +422,7 @@ def figure_grouped(headline: list[dict], meta: dict[str, dict], out: Path, title
                                            if meta[r["configuration"]]["mode"] in modes else 9,
                                            rend_order.get(r["rendition"], 9)))
         kinds = sorted({k for r in rows if (k := meta[r["configuration"]].get("kind"))})
-        lines.append(("header", f"{model}  Â·  {', '.join(kinds)}" if kinds else model))
+        lines.append(("header", f"{model}  ·  {', '.join(kinds)}" if kinds else model))
         lines += [("row", r) for r in rows]
     n = len(lines)
     fig, (a1, a2) = plt.subplots(1, 2, sharey=True, figsize=(12, 1.9 + 0.3 * n), facecolor=SURFACE,
@@ -452,8 +452,8 @@ def figure_grouped(headline: list[dict], meta: dict[str, dict], out: Path, title
             continue
         m = meta[item["configuration"]]
         c = MODE_COLOURS.get(m["mode"], INK2)
-        labels.append(f"{m['runtime']} Â· {m['mode'].split(' â†’ ')[0]} Â· {item['rendition'].upper()}"
-                      if m["mode"] != "PDF text â†’ model" else f"{m['runtime']} Â· PDF text")
+        labels.append(f"{m['runtime']} · {m['mode'].split(' → ')[0]} · {item['rendition'].upper()}"
+                      if m["mode"] != "PDF text → model" else f"{m['runtime']} · PDF text")
         v = item.get("correct_pct")
         txt = item.get("correct_pct_ci") or "n/a"
         if v is not None and "[" in txt:
@@ -465,7 +465,7 @@ def figure_grouped(headline: list[dict], meta: dict[str, dict], out: Path, title
         sec = item.get("median_s_per_coherent_report")
         if sec:
             a2.barh(y, sec, height=0.6, color=c)
-        dagger = " â€ " if item["configuration"] in (marked or set()) else ""
+        dagger = " †" if item["configuration"] in (marked or set()) else ""
         a2.annotate(f"{sec:.0f} s{dagger}" if sec else "n/a", (sec or 0, y), xytext=(4, 0),
                     textcoords="offset points", va="center", color=INK, fontsize=7.5)
     a1.set_yticks(ticks, labels, color=INK2, fontsize=8)
@@ -484,7 +484,7 @@ def figure_grouped(headline: list[dict], meta: dict[str, dict], out: Path, title
     height = 1.9 + 0.3 * n + (0.3 if footnote else 0)
     if footnote:
         fig.set_figheight(height)
-        fig.text(0.01, 0.12 / height, f"â€  {footnote}", ha="left", va="bottom", color=INK2, fontsize=8)
+        fig.text(0.01, 0.12 / height, f"† {footnote}", ha="left", va="bottom", color=INK2, fontsize=8)
     fig.subplots_adjust(left=0.2, right=0.97, bottom=(0.8 + (0.3 if footnote else 0)) / height,
                         top=1 - 1.0 / height)
     if handles:
