@@ -151,12 +151,23 @@ def verify_runtime(target: Path) -> dict:
     return {"n_files_verified": len(files), "n_links_verified": len(links), "manifest_sha256": sha256(mf)}
 
 
+def asset_url(cfg: dict, asset: dict) -> str:
+    """An asset's explicit ``url`` (a build published outside ggml-org), else the official release download."""
+    url = asset.get("url")
+    if url is not None:
+        if not isinstance(url, str) or not url.startswith("https://github.com/"):
+            raise SystemExit(f"runtime asset url must be a https://github.com/ release download: {url!r}")
+        if not url.endswith("/" + asset["name"]):
+            raise SystemExit(f"runtime asset url does not end with its file name {asset['name']}: {url}")
+        return url
+    return f"https://github.com/ggml-org/llama.cpp/releases/download/{cfg['release']}/{asset['name']}"
+
+
 def fetch_runtime(cfg_path: Path) -> Path:
     cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
     dl = CACHE / "downloads" / cfg["id"]
     for a in cfg["assets"]:
-        url = f"https://github.com/ggml-org/llama.cpp/releases/download/{cfg['release']}/{a['name']}"
-        download(url, dl / a["name"], a["sha256"])
+        download(asset_url(cfg, a), dl / a["name"], a["sha256"])
     archives = [dl / a["name"] for a in cfg["assets"]]
     target = runtime_dir(cfg)
     if target.exists() and any(target.rglob("llama-server*")):
@@ -178,6 +189,9 @@ def fetch_model(cfg_path: Path) -> None:
     cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
     for key in ("weights", "mmproj"):
         if not cfg.get(key):
+            continue
+        if cfg[key].get("strata_path"):
+            print(f"{key}: installed by Strata ({cfg[key]['strata_path']}); not fetched by omai")
             continue
         rel = cfg[key]["file"]
         url = f"https://huggingface.co/{cfg['source']['repo']}/resolve/{cfg['source']['revision']}/{rel}"

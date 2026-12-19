@@ -2,6 +2,203 @@
 
 Chronological, newest first. Each entry: what was done, what was observed, what changed.
 
+## 2026-12-11 - Extensions completed; one report for all configurations
+
+Done
+- Under `exp001-freeze-strata-json-3` (commit `ad9994a`): `B-textlayer-qwen4-35b-a3b-compact-strata` and
+  `A-inkling2-mini-iq1-s-strata` completed. Every EXP-001 configuration now has a completed official run.
+- `omai report --release <file>`: one publication report across several freezes. The release file
+  (`experiments/EXP-001/releases/2026-12-11_exp001-all-configurations.json`) lists the freezes and, one line each,
+  every planned configuration or official attempt of those freezes that is not in the report, with the reason. The
+  report refuses an undeclared reservation, a planned configuration neither included nor declared, a run from an
+  unlisted freeze, or the same configuration twice; it also refuses runs that are not official holdout runs,
+  configurations outside a frozen plan, a plan that differs from its version at the freeze commit, and
+  reservations under freezes the release does not list (unless the release declares a partial scope). Per-run
+  checks (scoring provenance, reservations, shared OCR) are unchanged. Warm latency uses scored documents only.
+- Run directories of official attempts that are not part of the results are not published; their reservations
+  are, and the report lists each attempt with its reason. The reservations of the two interrupted JSON-mode
+  attempts (`118df8`, `33bcd0`) still read `started`, as the runner left them.
+- `RESULTS.md`, the root README and the EXP-001 README now present all configurations by input; the MedGemma
+  follow-up section of the root README is folded into them.
+- In the two MedGemma B-OCR runs (official and dev), `ocr_source.path` named a local home directory; it now reads
+  `<repo>\...` like every other run, and both runs were rescored: every score file is byte-identical, only the
+  `run.json` digest in the score manifest changed.
+
+Observed
+- Qwen4-35B-A3B ran below Strata's stated memory requirement: 35.7% of the experts and the PLE table stayed on the
+  SSD (about 1,048 s of total disk wait over the run); its time per report is a property of this laptop.
+  Strata placed the experts starting from a usage profile already on the machine (28,801 tokens; the log does not
+  record their origin), so another installation may place them differently.
+- The MedGemma plan was hashed from a working copy with CRLF line endings (the committed file is LF); the release
+  check accepts either and records which one matched.
+
+## 2026-12-10 - Strata runs move to Strata's JSON mode
+
+Done
+- Prompt-only (`structured_output: schema_in_prompt`) Strata holdout runs completed on B-textlayer for Inkling 2 Mini
+  `UD-IQ1_S` (`exp001-freeze-inkling-1`) and Qwen4-35B-A3B Compact (`exp001-freeze-qwen4-1`). The Strata page-image
+  rerun under `exp001-freeze-inkling-2` was never started.
+- An independent review of the setup checked the prompt-only Strata runs against the other runs.
+
+Observed
+- Inkling 2 Mini `UD-IQ1_S` on Strata (B-textlayer, `exp001-freeze-inkling-1`): 739/888 ground-truth records correct;
+  6/32 documents not valid JSON (a complete object followed by an extra `"}`).
+- Qwen4-35B-A3B Compact on Strata (B-textlayer, `exp001-freeze-qwen4-1`): 448/888 ground-truth records correct; 16/32
+  documents wrapped in a ```` ```json ```` fence (valid JSON inside).
+- All responses ended normally (`stop`), well below the token limit, with no reasoning tokens.
+- The independent review of the setup found no harness or configuration error: same input text as the other text-layer
+  runs for all 32 documents, same greedy decoding (temperature 0, seed 42, 6,144 tokens), chat templates and
+  reasoning-off mapping correct, directive identical to Strata's. The failures are output-format failures of
+  unconstrained decoding, whereas llama.cpp runs the task with constrained decoding (`json_schema` / GBNF).
+- Strata 0.2.29 (terminal 0.1.77, `serve/structured.py`) supports `response_format` (`json_object` / `json_schema`): it
+  adds a schema directive to the system message, generates once with no constrained decoding, takes the first JSON
+  object from the model's text (the inside of a ```` ``` ```` fence if there is one, else from the first `{` to its
+  matching `}`), validates it (full JSON Schema only if the optional `jsonschema` package is installed in Strata's
+  Python, otherwise only one JSON object), and returns it re-serialised (or HTTP 502 if no object can be read).
+
+Changed
+- Decision ([ADR-0013](decisions/ADR-0013-strata-json-mode.md), protocol amendment taken after seeing the prompt-only
+  holdout results; no page-image Strata run had yet produced an extraction, see the entry below): every runtime uses its own documented mechanism
+  for JSON output (llama.cpp with constrained decoding unchanged; Strata with its JSON mode). The prompt-only Strata
+  runs are not part of the results; their run directories are not published (their reservations are).
+- The three Strata configurations (`B-textlayer-inkling2-mini-iq1-s-strata`, `A-inkling2-mini-iq1-s-strata`,
+  `B-textlayer-qwen4-35b-a3b-compact-strata`) keep their config ids, set `"structured_output": "runtime_json_schema"`
+  (sending `response_format` with no runner-added directive), and move to
+  `experiments/EXP-001/configs/official-plan-strata-json-1.json` (batch `strata-json-1`), to be tagged under
+  `exp001-freeze-strata-json-2` (superseding the earlier Strata runs under `exp001-freeze-inkling-1/2` and
+  `exp001-freeze-qwen4-1`).
+- `run.json` records `decoding.runtime_output_extraction: true` and `decoding.runtime_json_validator` (`jsonschema` or
+  `object_only`); the scorer still validates the full schema, and tables must show both `constrained decoding` (yes/no)
+  and `schema in prompt` (yes/no).
+- A first freeze of these changes (`exp001-freeze-strata-json-1`, commit `7ce1a73`) was not used: its first
+  holdout run (`B-textlayer-inkling2-mini-iq1-s-strata`) was stopped by hand about one minute after start, while
+  the model was still loading and before any request, to restart the machine and run with more free RAM. No
+  response was produced.
+- Under `exp001-freeze-strata-json-2` (commit `53cd325`), `B-textlayer-inkling2-mini-iq1-s-strata` completed. The
+  next run, `B-textlayer-qwen4-35b-a3b-compact-strata`, was interrupted after 31 of 32 documents by an automatic
+  operating-system restart for a security update (Windows Update, 2026-12-11 01:29); it was not scored. Nothing
+  was changed: the Qwen4 and page-image runs use `exp001-freeze-strata-json-3`.
+- Provenance fixes: Strata's logs are copied from the point where the run started (the preset logs previously also
+  contained earlier sessions), and the run records the sha256 of every file of the model pack's tokenizer/template
+  directory and Strata's shared settings for the preset, if any.
+
+## 2026-12-10 - Inkling extension: holdout runs, Strata page-image run failed at start
+
+Done
+- Holdout runs completed under `exp001-freeze-inkling-1` for llama.cpp B-textlayer, llama.cpp A and Strata
+  B-textlayer. Results are reported separately.
+
+Observed
+- The Strata page-image run (`A-inkling2-mini-iq1-s-strata`) failed: all 64 requests returned HTTP 400
+  "this Inkling-2-Mini engine does not read images yet; update Strata or attach the Vision shard".
+- Strata's host (`serve/inkling_kind.py`, Strata 0.2.29) probes the engine with
+  `strata-inkling.exe --info <model> --vision <shard>` under a 30 s timeout. When the probe returns nothing it
+  removes `--vision` from the engine arguments and logs "[strata] Inkling-2-Mini: this engine does not read
+  images yet, so it starts without the image reader". At the start of this run 3.6 GB of RAM was free (4.5 GB
+  at the dev smoke, where the reader worked). The probe timeout is the likely cause, inferred from Strata's code
+  and the free RAM; Strata does not log the probe's result.
+- The runner did not notice: `/v1/status` at start reported `"vision": {"enabled": false, "available": false}`
+  and the run sent all jobs.
+
+Changed
+- The runner now requires `/v1/status` to report the picture reader active after a Strata start that needs
+  page images. Otherwise it stops Strata, waits 30 s and launches again, at most 3 launch attempts
+  (`launch_attempts` in the Strata config), and raises before any request if the reader is still inactive.
+  `run.json` records every attempt (`runtime_properties.launch_attempts`); `strata-launch.log` keeps all of them.
+- The start gate also requires `loaded` in `/v1/status`; before a relaunch the runner waits for the previous start
+  to be gone (no `/health` answer, host and engine pids gone) and refuses to relaunch otherwise. Failed starts
+  are recorded as attempts too, and `strata_time_to_validated_ready_s` (with failed attempts and waits) is
+  recorded next to `load_time_s` (accepted attempt only). A pipeline A run whose model config sets Strata vision
+  off stops before anything starts.
+- Limitation, not changed: the official plan matches configurations by id; the run config path and any
+  runtime-config override are recorded in `run.json`.
+- Rerun plan `experiments/EXP-001/configs/inkling/official-plan-rerun-1.json` (batch
+  `inkling-extension-rerun-1`) for the Strata page-image configuration only; new freeze tag
+  `exp001-freeze-inkling-2` for that configuration. The failed run keeps its reservation and is listed in the
+  all-configurations report; its run directory is not published.
+- Dev smoke of the check (C001-L1, PNG and scan): the first launch again started without the picture reader and
+  was stopped; the second launch had it, and both jobs ran (`runs/dev/20261210T121931Z_...`). Strata's start
+  without the reader is therefore not rare on this machine.
+
+## 2026-12-10 - Qwen4-35B-A3B extension set up (Strata, text layer), not yet run
+
+Done
+- Qwen4-35B-A3B in Strata's own `Compact` build (`strata-engine/Qwen4-35B-A3B-Strata`, revision
+  `be0314cb8e869650794a139c336a62af475ec561`): the model file and the PLE table were downloaded at that revision
+  into Strata's data folder; their sha256 match the values Strata pins for them. The engine component `q4_lite` 0.1.77 was installed by `strata launch`.
+- A probe launch (`--model Compact`, `--mtp off`, drafting off, fp16 KV cache) answered with
+  `reasoning_effort` none: `reasoning_content` empty, zero reasoning tokens.
+- One configuration, B-textlayer only (this engine cannot read images), in `experiments/EXP-001/configs/qwen4/`,
+  with its own official plan; decisions in ADR-0012.
+- Runner: `StrataConfig` takes an optional `model_name` and `extra_launch_args`; a model config may give weights a
+  `strata_path`, list `strata.extra_files` (sha256 checked, counted in the disk measurement) and declare
+  `"vision": false` (pipeline A refused). Existing configurations keep their launch arguments.
+
+Observed
+- Strata's setup warns that this machine (6 GB VRAM, 16 GB RAM) is below what Compact needs (about 24 GB).
+- Expert placement depends on free RAM at start: "pinning 7508 MiB of RAM failed for the RAM tier: the RAM tier
+  shrinks to 6256 MiB and the coldest experts stay on the drive"; on that start 40.6 % of experts stayed in the
+  model file and were read from disk. Both are declared limitations; the engine log of each run is the record.
+
+Next
+- Dev smoke on C001-L1 with B-textlayer, then commit, tag `exp001-freeze-qwen4-1` and run once on the holdout
+  (RUNBOOK section 6c).
+
+## 2026-12-09 - Inkling 2 Mini extension set up (llama.cpp and Strata), not yet run
+
+Done
+- Four configurations in `experiments/EXP-001/configs/inkling/` (A and B-textlayer, on llama.cpp and on Strata),
+  one GGUF file (`unsloth/Inkling-2-Mini-GGUF`, `UD-IQ1_S`), own official plan; decisions in ADR-0011.
+- Runner: Strata runtime (`src/omai/runtime/strata.py`), run-config `official_plan` and `structured_output`,
+  model-config `request` (assistant prefill, extra body fields), `gpu_layers: null` to leave placement to
+  `--fit`; `fetch-runtime` accepts a per-asset GitHub release URL. Existing configurations keep their server
+  arguments and request bodies.
+
+Observed
+- No official llama.cpp release loads Inkling 2 Mini GGUF files: b12686 and b13019 stop with
+  `check_tensor_dims: tensor 'blk.24.attn_q.weight' not found`. The configuration uses Unsloth's public prebuild
+  `b13019-mix-d3b4684` with the official b13019 CUDA 13.5 runtime archive.
+- Strata's structured output is prompt rewriting plus server-side validation (`prompt_and_validate`); it returns
+  re-serialised JSON. The Strata configurations add the same directive themselves and keep the raw text.
+- The model card states that minimum reasoning effort does not fully disable reasoning; both runtimes are set to
+  skip the thinking turn, to be checked in the dev smoke (`reasoning_content` empty).
+- While loading the model for a first runtime check, the GPU stopped responding (Windows System log: nvlddmkm
+  event 153, "GPU is lost"); a reboot is needed before the dev smoke.
+
+Update (same day): the first dev smoke on llama.cpp failed at sampler initialisation ("Unexpected empty grammar
+stack after accepting piece")
+- With `response_format`, this build makes the server build an Inkling grammar,
+  `root ::= (<[200001]> thinking)* <[200001]> <[200004]> response-format <[200010]>`; the assistant prefill that
+  turns reasoning off is fed into it and no grammar stack survives. Without the prefill the model still writes a
+  thinking turn.
+- Fix: new run-config mode `structured_output: gbnf_constrained` with a `grammar` field naming
+  `experiments/EXP-001/configs/inkling/extraction-1-inkling-answer.gbnf`. All rules except `root` are the grammar
+  llama.cpp generates for the extraction-1 schema (from its server log); `root ::= response-format <[200010]>`.
+  The request sends it in the `grammar` field. A probe showed no reasoning, valid JSON, content starting with one
+  space. The grammar file is freeze-defining; `run.json` records its path and sha256. Details in ADR-0011.
+
+Next
+- Dev smoke on C001-L1 for the four configurations, then commit, tag `exp001-freeze-inkling-1` and run each
+  configuration once on the holdout (RUNBOOK section 6b).
+
+## 2026-12-04 - MedGemma 2 E4B extension
+
+The extension registers A (PNG and scan), B-textlayer (PDF), and B-OCR (PNG and scan)
+for the pinned Unsloth MedGemma 2 E4B UD-IQ2_M snapshot. The original freeze is the baseline.
+The reference LabSynth v1 holdout has already been published. The extension measures this checkpoint
+on the same inputs, prompt, and scorer and reports the quantization alongside the original 4-bit models.
+Use llama.cpp b12686 with a zero reasoning budget after the dev smoke. The weights and F16 visual
+projector are verified by SHA-256. Only A loads the visual projector.
+On dev C001-L1, both A renditions returned schema-valid JSON. The blank visual control returned
+47 fabricated rows. The PDF text-layer output and both B-OCR renditions were schema-valid.
+Record all controls in the report.
+
+B-OCR uses the original Gemma B-OCR source, `20261201T210824Z_B-ocr-gemma4-e2b_holdout_4f651e`.
+The frozen run config pins the SHA-256 of its `run.json`, which provides the expected per-job and blank
+artifact digests. The runner still checks matching split, job coverage, line grouping, input page hashes,
+and artifact digests. Freeze matching remains required for unpinned sources. Produce the MedGemma
+publication report under its own freeze, with historical results compared as a separate cross-freeze analysis.
+
 ## 2026-12-01 to 2026-12-03 - Freeze, official runs, results
 
 Done
@@ -36,6 +233,7 @@ Open
 - Git history: published as it is, so the freeze commit recorded in every official run remains verifiable.
   Published as `github.com/ondevice-med-ai/lab` (organisation `ondevice-med-ai`, which will also host related
   projects); a pre-publication review of the tree and of the whole history found no blocker.
+
 
 ## 2026-12-01 - Final pre-freeze review: Q1 by design, atomic official reservations
 

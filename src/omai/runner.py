@@ -1,6 +1,6 @@
 """``omai run``: execute one pipeline configuration on a dataset split, then score it.
 
-Implemented pipelines (llama.cpp, local only):
+Implemented pipelines (local runtimes: llama.cpp, or Strata where a run config names it):
 * ``A``           page image(s) -> VLM -> JSON. Multi-page documents: one request per page; results,
                   notes and inconsistencies are concatenated in page order; document fields take the
                   first non-null value. Each page's raw output is stored.
@@ -36,12 +36,40 @@ import pypdfium2 as pdfium
 from .envinfo import redact_home, snapshot
 from .fetch import model_path, runtime_dir, server_executable, sha256, verify_runtime
 from .runtime.llamacpp import GpuSampler, LlamaServer, ServerConfig, TreeRssSampler, image_part
+from .runtime.strata import StrataConfig, StrataServer, pack_digest, strata_root, verify_strata_runtime
 from .scoring.cli import load_schema, score_run
 from .scoring.provenance import SCORER_VERSION, schema_sha256, scorer_code_sha256
 
 OUT_BY_SPLIT = {"dev": "dev", "holdout": "official", "external": "external"}
 TEXT_PROMPT_SWAP = ("Extract the test results printed on the attached laboratory report.",
                     "Extract the test results printed on the laboratory report whose text is given below.")
+
+
+STRUCTURED_OUTPUT_MODES = {"json_schema_constrained", "gbnf_constrained", "schema_in_prompt", "runtime_json_schema"}
+# "gbnf_constrained": decoding is constrained by a versioned GBNF grammar file (run config "grammar") instead of
+# response_format. Used when the runtime's own response_format grammar cannot be combined with the request (Inkling
+# 2 Mini on llama.cpp: its chat grammar expects the thinking turn that the assistant prefill skips).
+CONSTRAINED_MODES = {"json_schema_constrained", "gbnf_constrained"}
+# "schema_in_prompt": the output schema travels in a system message instead of constraining decoding. The wording
+# is the one Strata 0.2.29 uses for its own json_schema mode (serve/structured.py), so a Strata run sees the request
+# Strata would build, while the raw model text is kept (Strata itself would return re-serialised JSON).
+# "runtime_json_schema": Strata's own JSON mode (response_format json_schema). Strata adds the directive itself,
+# generates without constrained decoding, extracts and validates the JSON and returns it re-serialised; the runner
+# adds no directive. Strata only (it is not constrained decoding, so it is not in CONSTRAINED_MODES).
+SCHEMA_DIRECTIVE = ("OUTPUT FORMAT REQUIREMENT: Return exactly one JSON object matching the JSON Schema below. "
+                    "No Markdown, headings, code fences, commentary, or text outside the JSON. "
+                    "Use every required field, correct types, and only allowed fields. "
+                    "Put all requested writing inside the appropriate JSON string fields.\nJSON Schema:\n")
+
+
+def build_messages(content: list, directive: str | None, prefill: str | None) -> list[dict]:
+    """The chat messages of one request: optional schema directive, the user turn, optional assistant prefill.
+    A prefill opens the model's reply (used to start Inkling 2 Mini's answer without its thinking turn)."""
+    messages = [{"role": "system", "content": directive}] if directive else []
+    messages.append({"role": "user", "content": content})
+    if prefill is not None:
+        messages.append({"role": "assistant", "content": prefill})
+    return messages
 
 
 REPO = Path(__file__).resolve().parents[2]        # repository that contains this code (not the cwd)
@@ -83,10 +111,11 @@ def _official_plan(plan_path: Path, config_id: str) -> dict:
         plan = json.loads(plan_path.read_text(encoding="utf-8"))
         ids = [c["id"] for c in plan["configurations"]]
     except (OSError, ValueError, KeyError, TypeError) as exc:
-        raise SystemExit(f"official plan {OFFICIAL_PLAN} is missing or malformed: {exc!r}") from None
+        raise SystemExit(f"official plan {plan_path.name} is missing or malformed: {exc!r}") from None
     if config_id not in ids:
-        raise SystemExit(f"{config_id} is not in the official plan {OFFICIAL_PLAN}: {ids}")
-    return {"path": OFFICIAL_PLAN, "sha256": sha256(plan_path), "config_ids": ids}
+        raise SystemExit(f"{config_id} is not in the official plan {plan_path.name}: {ids}")
+    relative_path = plan_path.resolve().relative_to(REPO.resolve()).as_posix()
+    return {"path": relative_path, "sha256": sha256(plan_path), "config_ids": ids}
 
 
 def _frozen_scoring(output_schema: str) -> dict:
@@ -413,11 +442,16 @@ def _ocr_artifact_filename(doc_id: str, rendition: str) -> str:
 
 
 def _verify_shared_ocr_source(source: Path, split: str, jobs: list[tuple[str, str]],
-                              freeze: dict | None = None) -> dict:
+                              freeze: dict | None = None, pinned_run_sha256: str | None = None) -> dict:
+    if freeze is not None and pinned_run_sha256 is not None:
+        run_file = _ocr_source_dir(source).parent / "run.json"
+        if not run_file.is_file() or sha256(run_file) != pinned_run_sha256:
+            raise ValueError("shared OCR source metadata does not match the frozen run configuration")
     source_run = _ocr_source_run(source)
     if source_run.get("split") != split:
         raise ValueError(f"shared OCR source split {source_run.get('split')!r} does not match {split!r}")
-    if freeze is not None and (source_run.get("freeze") or {}).get("commit") != freeze.get("commit"):
+    if (freeze is not None and pinned_run_sha256 is None
+            and (source_run.get("freeze") or {}).get("commit") != freeze.get("commit")):
         raise ValueError("shared OCR source was produced under a different freeze commit")
     from .ocr import LINES_VERSION
     if source_run.get("ocr_lines_version", LINES_VERSION) != LINES_VERSION:
@@ -696,10 +730,12 @@ def run(config_path: Path, dataset: Path, split: str, out_root: Path, docs: list
         if docs or limit or renditions or repeats != 1:
             raise SystemExit("holdout runs are complete runs only: --docs, --limit, --renditions and --repeats "
                              "are not allowed (see PROTOCOL section 5)")
-        plan_path = REPO / OFFICIAL_PLAN
+        plan_path = REPO / cfg.get("official_plan", OFFICIAL_PLAN)   # an extension batch names its own plan
         defining = [config_path, dataset / "manifest.json", plan_path]
         if cfg["pipeline"] != "C-ocr-rules":
             defining += [Path(cfg["prompt"]), Path(cfg["model_config"]), Path(runtime_config or cfg["runtime_config"])]
+            if cfg.get("grammar"):
+                defining.append(Path(cfg["grammar"]))
         freeze = _freeze_check(defining)
         freeze["official_plan"] = _official_plan(plan_path, cfg["id"])
         freeze["scoring"] = _frozen_scoring(cfg["output_schema"])
@@ -719,7 +755,10 @@ def run(config_path: Path, dataset: Path, split: str, out_root: Path, docs: list
         raise SystemExit("nothing to run")
 
     input_documents = _verify_input_documents(dataset, manifest, cfg["pipeline"], jobs)
-    shared_ocr_run = (_verify_shared_ocr_source(ocr_artifacts, split, jobs, freeze)
+    pinned_ocr = cfg.get("shared_ocr_run_sha256")
+    if freeze is not None and pinned_ocr is not None and ocr_artifacts is None:
+        raise SystemExit("this frozen configuration requires its pinned --ocr-artifacts source")
+    shared_ocr_run = (_verify_shared_ocr_source(ocr_artifacts, split, jobs, freeze, pinned_ocr)
                       if ocr_artifacts is not None else None)
 
     if cfg["pipeline"] == "C-ocr-rules":
@@ -735,20 +774,69 @@ def run(config_path: Path, dataset: Path, split: str, out_root: Path, docs: list
     mcfg = json.loads(Path(cfg["model_config"]).read_text(encoding="utf-8"))
     rcfg = json.loads(Path(runtime_config or cfg["runtime_config"]).read_text(encoding="utf-8"))
 
-    weights = model_path(mcfg, "weights")
-    mmproj = model_path(mcfg, "mmproj") if cfg["pipeline"] == "A" else None
-    used_model_files = [p for p in (weights, mmproj) if p is not None]
-    for p, key in ((weights, "weights"), (mmproj, "mmproj")):
+    engine = rcfg.get("runtime_engine", "llama.cpp")
+    if engine not in ("llama.cpp", "strata"):
+        raise SystemExit(f"unsupported runtime engine: {engine}")
+    structured = cfg.get("structured_output", "json_schema_constrained")
+    if structured not in STRUCTURED_OUTPUT_MODES:
+        raise SystemExit(f"unsupported structured_output: {structured!r} (one of {sorted(STRUCTURED_OUTPUT_MODES)})")
+    if engine == "strata" and structured in CONSTRAINED_MODES:
+        raise SystemExit("Strata cannot constrain decoding to a JSON schema; use structured_output "
+                         "'schema_in_prompt' or 'runtime_json_schema' and declare it")
+    if engine != "strata" and structured == "runtime_json_schema":
+        raise SystemExit("runtime_json_schema is Strata's JSON mode; on llama.cpp use json_schema_constrained "
+                         "or gbnf_constrained")
+    if (structured == "gbnf_constrained") != bool(cfg.get("grammar")):
+        raise SystemExit("a run config names a grammar file if and only if structured_output is 'gbnf_constrained'")
+    grammar_path = Path(cfg["grammar"]) if cfg.get("grammar") else None
+    grammar = grammar_path.read_text(encoding="utf-8") if grammar_path else None
+    request_cfg = mcfg.get("request") or {}
+    prefill = request_cfg.get("assistant_prefill")
+    if prefill is not None and not isinstance(prefill, str):
+        raise SystemExit("model config request.assistant_prefill must be a string")
+    extra_body = request_cfg.get("extra_body") or None
+
+    strata_cfg = mcfg.get("strata") or {}
+    if cfg["pipeline"] == "A" and (mcfg.get("vision") is False
+                                   or (engine == "strata" and (strata_cfg.get("vision", "off") == "off"
+                                                               or not strata_cfg.get("vision_reader")))):
+        raise SystemExit(f"{mcfg['id']} has no picture reader; pipeline A is not available for it "
+                         "(on Strata it needs Strata's picture reader, with vision on)")
+    strata_path = mcfg["weights"].get("strata_path")
+    weights = strata_root(rcfg) / strata_path if engine == "strata" and strata_path else model_path(mcfg, "weights")
+    mmproj = vision_reader = None
+    if cfg["pipeline"] == "A":
+        if engine == "llama.cpp":
+            mmproj = model_path(mcfg, "mmproj")
+        else:
+            vision_reader = strata_root(rcfg) / strata_cfg["vision_reader"]["path"]
+    extra_files = [(strata_root(rcfg) / f["path"], f["sha256"]) for f in strata_cfg.get("extra_files", [])]
+    used_model_files = [p for p in (weights, mmproj, vision_reader, *(p for p, _ in extra_files)) if p is not None]
+    for p, digest in ((weights, mcfg["weights"]["sha256"]),
+                      (mmproj, (mcfg.get("mmproj") or {}).get("sha256")),
+                      (vision_reader, (strata_cfg.get("vision_reader") or {}).get("sha256")), *extra_files):
         if p is not None:
             if not p.exists():
                 raise SystemExit(f"missing {p}; run: uv run omai fetch-model --config {cfg['model_config']}")
-            if sha256(p) != mcfg[key]["sha256"]:
+            if sha256(p) != digest:
                 raise SystemExit(f"sha256 mismatch for {p}")
-    rdir = runtime_dir(rcfg)
-    runtime_check = verify_runtime(rdir)          # raises if any runtime file differs from its manifest
-    exe = server_executable(rdir)
+    if engine == "llama.cpp":
+        rdir = runtime_dir(rcfg)
+        runtime_check = verify_runtime(rdir)      # raises if any runtime file differs from its manifest
+        exe = server_executable(rdir)
+        runtime_dirs = [rdir]
+    else:
+        root = strata_root(rcfg)
+        runtime_check = verify_strata_runtime(rcfg)   # raises if the launcher or any engine file differs
+        if not (mcfg.get("strata") or {}).get("pack"):
+            raise SystemExit("the Strata model config must name its pack (strata.pack)")
+        strata_pack = pack_digest(root, mcfg["strata"]["pack"])
+        exe = None
+        runtime_dirs = [root / rcfg["terminal"]["dir"], root / rcfg["engine_component"]["dir"]]
 
     schema = load_schema(cfg["output_schema"])
+    directive = (SCHEMA_DIRECTIVE + json.dumps(schema, ensure_ascii=False, separators=(",", ":"))
+                 if structured == "schema_in_prompt" else None)
     prompt = Path(cfg["prompt"]).read_text(encoding="utf-8")
     if cfg["pipeline"] in ("B-textlayer", "B-OCR"):
         if TEXT_PROMPT_SWAP[0] not in prompt:
@@ -761,27 +849,70 @@ def run(config_path: Path, dataset: Path, split: str, out_root: Path, docs: list
     (run_dir / "predictions").mkdir(parents=True)
     _update_reservation(reservation, run_id=run_id, status="started")
     _write(run_dir / "jobs.json", {"jobs": [{"doc_id": d, "rendition": r} for d, r in jobs], "repeats": repeats})
-    scfg = ServerConfig(executable=exe, model=weights, mmproj=mmproj, ctx_size=mcfg["server"]["ctx_size"],
-                        gpu_layers=mcfg["server"]["gpu_layers"], extra_args=list(mcfg["server"]["extra_args"]))
+    if engine == "llama.cpp":
+        scfg = ServerConfig(executable=exe, model=weights, mmproj=mmproj, ctx_size=mcfg["server"]["ctx_size"],
+                            gpu_layers=mcfg["server"]["gpu_layers"], extra_args=list(mcfg["server"]["extra_args"]))
+        server_args = scfg.args(0)[1:]
+        version_cmd, version_cwd = [str(exe), "--version"], exe.parent
+    else:
+        st = mcfg["strata"]
+        scfg = StrataConfig(root=root, terminal_dir=rcfg["terminal"]["dir"], model=weights, family=st["family"],
+                            preset=f"omai-{cfg['id']}", ctx_size=st["ctx_size"], kv=st["kv"],
+                            vision=st["vision"] if cfg["pipeline"] == "A" else "off",
+                            settings=list(st.get("settings", [])), model_name=st.get("model_name"),
+                            extra_launch_args=list(st.get("launch_args", [])))
+        server_args = scfg.launch_args(0)[2:]
+        version_cmd, version_cwd = [str(scfg.python), str(scfg.script), "--version"], scfg.script.parent
+    json_validator = None
+    if engine == "strata" and structured == "runtime_json_schema":
+        try:
+            probe = subprocess.run([str(scfg.python), "-c", "import jsonschema"], capture_output=True, timeout=60,
+                                   cwd=str(scfg.script.parent), env={**os.environ, "PYTHONUTF8": "1"})
+            json_validator = "jsonschema" if probe.returncode == 0 else "object_only"
+        except (OSError, subprocess.TimeoutExpired):
+            json_validator = "unknown"
+
     dec = cfg["decoding"]
     try:
-        version = subprocess.run([str(exe), "--version"], capture_output=True, text=True, timeout=60,
-                                 cwd=str(exe.parent)).stderr.strip().splitlines()
+        out = subprocess.run(version_cmd, capture_output=True, text=True, timeout=60, cwd=str(version_cwd),
+                             env={**os.environ, "PYTHONUTF8": "1"})
+        version = (out.stderr.strip() or out.stdout.strip()).splitlines()
     except (OSError, subprocess.TimeoutExpired) as e:
         version = [repr(e)]
     meta = {
         "run_id": run_id, "kind": "official" if split == "holdout" else "development",
         "official": split == "holdout", "pipeline": cfg["pipeline"], "run_config": cfg,
         "run_config_sha256": sha256(config_path), "model_config": mcfg, "runtime_config": rcfg,
-        "runtime_check": runtime_check, "runtime_version_output": version,
-        "server_args": scfg.args(0)[1:], "prompt_file": cfg["prompt"], "prompt_sha256": sha256(Path(cfg["prompt"])),
+        "runtime_engine": engine, "runtime_check": runtime_check, "runtime_version_output": version,
+        "server_args": server_args, "prompt_file": cfg["prompt"],
+        "prompt_sha256": sha256(Path(cfg["prompt"])),
         "output_schema": cfg["output_schema"], "dataset": dataset.as_posix(),
         "dataset_manifest_sha256": sha256(dataset / "manifest.json"), "split": split,
         "input_documents": input_documents,
         "renditions": rends, "n_jobs": len(jobs), "repeats": repeats, "freeze": freeze,
-        "decoding": {"temperature": 0, "top_k": 1, **dec, "json_schema_constrained": True},
+        "decoding": {"temperature": 0, "top_k": 1, **dec,
+                     "json_schema_constrained": structured in CONSTRAINED_MODES,
+                     "structured_output": structured,
+                     "runtime_output_extraction": structured == "runtime_json_schema",
+                     "runtime_json_validator": json_validator,
+                     "grammar_file": grammar_path.as_posix() if grammar_path else None,
+                     "grammar_sha256": sha256(grammar_path) if grammar_path else None,
+                     "schema_directive_sha256": (hashlib.sha256(directive.encode("utf-8")).hexdigest()
+                                                 if directive else None),
+                     "assistant_prefill": prefill, "request_extra_body": extra_body},
         "started_utc": datetime.now(UTC).isoformat(timespec="seconds"), "environment": snapshot(REPO),
     }
+    if engine == "strata":
+        if isinstance(meta["runtime_check"], dict):
+            meta["runtime_check"]["strata_pack"] = strata_pack
+        else:
+            meta["strata_pack"] = strata_pack
+        shared = scfg.root / "launch" / f"{scfg.preset.lower()}.shared-settings.json"
+        try:
+            shared_settings = json.loads(shared.read_text(encoding="utf-8")) if shared.exists() else None
+        except (OSError, ValueError) as e:
+            shared_settings = {"unreadable": repr(e)}
+        meta["runtime_properties"] = {"shared_settings": shared_settings}
     if cfg["pipeline"] == "B-OCR":
         from .ocr import LINES_VERSION
 
@@ -798,7 +929,7 @@ def run(config_path: Path, dataset: Path, split: str, out_root: Path, docs: list
     measurements: dict = {
         "idle_vram_mib_before_load": idle,
         "disk": {"model_files_bytes": sum(p.stat().st_size for p in used_model_files),
-                 "runtime_dir_bytes": _dir_bytes(rdir)},
+                 "runtime_dir_bytes": sum(_dir_bytes(d) for d in runtime_dirs)},
     }
     if cfg["pipeline"] == "B-OCR" and ocr_artifacts is not None:
         src_m = shared_ocr_run.get("measurements") or {}
@@ -820,7 +951,9 @@ def run(config_path: Path, dataset: Path, split: str, out_root: Path, docs: list
     measurements["download_bytes"] = (measurements["disk"]["model_files_bytes"] + sum(a["bytes"] for a in assets)
                                       if sizes_known else None)
     measurements["download_scope"] = "used model files + runtime archives; excludes Python packages"
-    measurements["download_missing_reason"] = None if sizes_known else "runtime archive sizes not fully recorded"
+    measurements["download_missing_reason"] = None if sizes_known else (
+        "Strata is installed by its own installer; its download size is not recorded" if engine == "strata"
+        else "runtime archive sizes not fully recorded")
     measurements["download_total_bytes"] = None
     measurements["download_total_missing_reason"] = "Python package downloads not measured"
     n_req = 0
@@ -828,8 +961,10 @@ def run(config_path: Path, dataset: Path, split: str, out_root: Path, docs: list
 
     def request(srv, content):
         nonlocal n_req
-        res = srv.chat([{"role": "user", "content": content}], json_schema=schema,
-                       max_tokens=dec["max_tokens"], seed=dec["seed"], timeout_s=dec.get("timeout_s", 900))
+        res = srv.chat(build_messages(content, directive, prefill),
+                       json_schema=schema if structured in ("json_schema_constrained", "runtime_json_schema") else None,
+                       max_tokens=dec["max_tokens"], seed=dec["seed"], timeout_s=dec.get("timeout_s", 900),
+                       extra_body=extra_body, grammar=grammar)
         res["vram_peak_mib"] = gpu.peak_between(res["t0"], res["t1"])
         res["rss_peak_bytes"] = srv.rss.peak_between(res["t0"], res["t1"]) if srv.rss else None
         res["phase"] = "first_request_after_load" if n_req == 0 else "subsequent"
@@ -837,7 +972,8 @@ def run(config_path: Path, dataset: Path, split: str, out_root: Path, docs: list
         return res
 
     pipeline_rss = TreeRssSampler([os.getpid()])
-    srv = LlamaServer(scfg, run_dir / "llama-server.log", gpu)
+    srv = (LlamaServer(scfg, run_dir / "llama-server.log", gpu) if engine == "llama.cpp"
+           else StrataServer(scfg, run_dir / "strata-launch.log", gpu))
     try:
         gpu.start()
         deadline = time.perf_counter() + 10
@@ -848,8 +984,19 @@ def run(config_path: Path, dataset: Path, split: str, out_root: Path, docs: list
         pipeline_rss.start()       # root descendants include llama-server as soon as it starts
         t_start = time.perf_counter()
         with srv:
+            if engine == "strata" and srv.t_start is not None:
+                t_start = srv.t_start        # the successful launch attempt only, not failed attempts and waits
             measurements |= {"load_time_s": srv.load_time_s,
                              "vram_peak_mib_during_load": gpu.peak_between(t_start, time.perf_counter())}
+            if engine == "strata":
+                measurements["strata_time_to_validated_ready_s"] = srv.time_to_ready_s
+                derived = srv.derived_run_config or {}
+                meta["runtime_properties"] = (meta.get("runtime_properties") or {}) | {
+                    "status": srv.status, "engine_args": derived.get("args"),
+                    "engine_env": derived.get("env"), "model_name": derived.get("model_name"),
+                    "arch": derived.get("arch"), "engine_pid_found": srv.engine_pid is not None,
+                    "launch_attempts": srv.launch_attempts}
+                _write(run_dir / "run.json", meta)
             ocr_engine = None
             if cfg["pipeline"] == "B-OCR" and ocr_artifacts is None:
                 from . import ocr
@@ -860,8 +1007,8 @@ def run(config_path: Path, dataset: Path, split: str, out_root: Path, docs: list
                 finally:
                     measurements["ocr_load_time_s"] = time.perf_counter() - ocr_started
             for i, (doc_id, rendition) in enumerate(jobs, start=1):
-                if srv.proc.poll() is not None:
-                    raise RuntimeError(f"llama-server exited with code {srv.proc.returncode}")
+                if not srv.alive():
+                    raise RuntimeError(srv.exit_description())
                 artifact_info = None
                 try:
                     contents, page_numbers, prep_s, artifact_info = _build_inputs(
@@ -957,6 +1104,9 @@ def run(config_path: Path, dataset: Path, split: str, out_root: Path, docs: list
                                                   "ocr_artifact_digest": blank_ocr_info["digest"]}
     except BaseException as e:  # includes interruption: preserve ledger outcomes, then re-raise
         measurements["failure"] = repr(e)
+        if engine == "strata" and getattr(srv, "launch_attempts", None):
+            meta["runtime_properties"] = (meta.get("runtime_properties") or {}) | {
+                "launch_attempts": srv.launch_attempts}      # run.json is written in the finally block below
         for doc_id, rendition in jobs:
             if (doc_id, rendition) not in done:
                 _write(run_dir / "predictions" / f"{doc_id}__{rendition}.json",
@@ -976,8 +1126,7 @@ def run(config_path: Path, dataset: Path, split: str, out_root: Path, docs: list
             measurements["vram_delta_mib_overall"] = measurements["vram_peak_mib_overall"] - idle
         meta |= {"measurements": measurements, "finished_utc": datetime.now(UTC).isoformat(timespec="seconds")}
         _write(run_dir / "run.json", meta)
-        log = run_dir / "llama-server.log"
-        if log.exists():
+        for log in sorted(run_dir.glob("*.log")):
             log.write_text(redact_home(log.read_text(encoding="utf-8", errors="replace")), encoding="utf-8",
                            newline="\n")
         try:

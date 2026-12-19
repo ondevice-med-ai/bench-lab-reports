@@ -100,6 +100,94 @@ Outputs go to `experiments/EXP-001/runs/official/`; commit them, reservations in
 `omai report --publication` refuses official runs from different freezes, runs without a completed
 reservation, and lists every official attempt under the freeze in the report.
 
+For a publication spanning freezes, pass `--release <release.json>` with `--publication`. The release
+ledger declares each freeze and every excluded configuration or attempt; the report validates the plans,
+reservations and provenance and discloses the scope and exclusions. Later freezes on the observed holdout
+are retrospective, not new blind evaluations.
+
+## 6b. Inkling 2 Mini extension: llama.cpp and Strata ([ADR-0011](../../docs/decisions/ADR-0011-inkling-runtime-comparison.md))
+Four configurations in `configs/inkling/` (A and B-textlayer on each runtime), one GGUF file, own official plan
+and own freeze tag. Prerequisites: about 9 GB of free RAM while a run is active, the GPU otherwise idle.
+```
+uv run omai fetch-runtime --config experiments/EXP-001/configs/runtime-llamacpp-unsloth-b13019-mix-d3b4684.json
+uv run omai fetch-model --config experiments/EXP-001/configs/models/inkling-2-mini-ud-iq1_s.json
+```
+Strata is installed with its own Windows installer (`Niko1221/Strata`, release v0.2.29) and must match
+`configs/runtime-strata-0.2.29-win-cuda13.json` (terminal build, commit and every engine file are checked before
+each run). Its picture reader (`Inkling-2-Mini-Vision-v2.strata`) is installed by Strata with the Inkling 2 Mini
+model; the run checks its sha256. The runner starts and stops Strata itself; no other Strata launch may be
+running.
+
+Dev smoke (one document, both renditions of A, then B-textlayer), on each runtime:
+```
+uv run omai run --config experiments/EXP-001/configs/inkling/A-inkling2-mini-iq1-s-llamacpp.json --split dev --docs C001-L1
+uv run omai run --config experiments/EXP-001/configs/inkling/B-textlayer-inkling2-mini-iq1-s-llamacpp.json --split dev --docs C001-L1
+uv run omai run --config experiments/EXP-001/configs/inkling/A-inkling2-mini-iq1-s-strata.json --split dev --docs C001-L1
+uv run omai run --config experiments/EXP-001/configs/inkling/B-textlayer-inkling2-mini-iq1-s-strata.json --split dev --docs C001-L1
+```
+Check in each `responses/*.json`: `reasoning_content` empty, schema-valid output, and the prompt token count of
+the image requests. For the llama.cpp runs, check in `run.json` that `decoding.structured_output` is
+`gbnf_constrained` and that `decoding.grammar_file` and `decoding.grammar_sha256` are present. The grammar file
+(`configs/inkling/extraction-1-inkling-answer.gbnf`, sent in the `grammar` field instead of `response_format`) is a
+freeze-defining file: commit it before the freeze tag. For the Strata runs, check in `run.json` that
+`decoding.structured_output` is `runtime_json_schema`, `decoding.runtime_output_extraction` is `true`, and
+`decoding.runtime_json_validator` is present.
+
+Then commit, tag and run each llama.cpp configuration once on the holdout:
+```
+git status                      # must be clean
+git tag -a exp001-freeze-inkling-1 -m "EXP-001 Inkling 2 Mini extension (llama.cpp and Strata)"
+uv run omai run --config experiments/EXP-001/configs/inkling/B-textlayer-inkling2-mini-iq1-s-llamacpp.json --split holdout --allow-holdout
+uv run omai run --config experiments/EXP-001/configs/inkling/A-inkling2-mini-iq1-s-llamacpp.json --split holdout --allow-holdout
+```
+
+The earlier Strata holdout runs under `exp001-freeze-inkling-1` and `exp001-freeze-inkling-2` (prompt-only JSON) are
+superseded ([ADR-0013](../../docs/decisions/ADR-0013-strata-json-mode.md)); the failed page-image attempt under
+`exp001-freeze-inkling-1` is recorded in the notebook. The Strata configurations now run with Strata's JSON mode
+under `experiments/EXP-001/configs/official-plan-strata-json-1.json` (batch `strata-json-1`). As run:
+`B-textlayer-inkling2-mini-iq1-s-strata` under `exp001-freeze-strata-json-2`, the page-image configuration (and Qwen4,
+section 6c) under `exp001-freeze-strata-json-3`; the commands below are those of the `-3` step (under `-2` the
+same `omai run` command was used with `configs/inkling/B-textlayer-inkling2-mini-iq1-s-strata.json`). Before the Strata page-image run (`A-inkling2-mini-iq1-s-strata`), close other programs
+first so that as much RAM as possible is free, then commit, tag and run:
+```
+git status                      # must be clean
+git tag -a exp001-freeze-strata-json-3 -m "EXP-001 Strata JSON-mode rerun"
+uv run omai run --config experiments/EXP-001/configs/inkling/A-inkling2-mini-iq1-s-strata.json --split holdout --allow-holdout
+```
+The runner checks that Strata reports the picture reader active on page-image runs and otherwise relaunches it (at
+most 3 launch attempts, 30 s apart). `run.json` (`runtime_properties.launch_attempts`) records every attempt and
+`strata-launch.log` keeps all launch output; if all attempts fail, the run stops before any request.
+
+## 6c. Qwen4-35B-A3B on Strata ([ADR-0012](../../docs/decisions/ADR-0012-qwen4-strata.md))
+One configuration in `configs/qwen4/` (B-textlayer only: the engine cannot read images), run under the shared Strata
+JSON-mode plan (`experiments/EXP-001/configs/official-plan-strata-json-1.json`) and freeze tag
+`exp001-freeze-strata-json-3` (the earlier prompt-only run under `exp001-freeze-qwen4-1` is superseded; see
+[ADR-0013](../../docs/decisions/ADR-0013-strata-json-mode.md)). The Strata install must match
+`configs/runtime-strata-0.2.29-q4lite-0.1.77-win-cuda13.json` (terminal build, commit and every engine file are checked
+before each run). The model files are installed by Strata itself, once, into its data folder
+(`Strata-data/models/qwen4-35b-a3b/`); the run checks their sha256:
+```
+strata launch --family qwen4-35b-a3b --model Compact --context 16384 --kv fp16 --vision off --parallel 1 --mtp off --drafting off --tune skip --access local --port 8080 --no-api-key --save-preset qwen4-install --no-tui --yes
+strata launch --stop --preset qwen4-install --no-tui --yes
+```
+Strata warns that this machine is below what Compact needs (about 24 GB), and expert placement depends on the free
+RAM at start; close other programs before a run and keep the engine log of each run (`strata-engine.log` in the run
+directory). No other Strata launch may be running during a run.
+
+Dev smoke (one document):
+```
+uv run omai run --config experiments/EXP-001/configs/qwen4/B-textlayer-qwen4-35b-a3b-compact-strata.json --split dev --docs C001-L1
+```
+Check in `responses/*.json`: `reasoning_content` empty, schema-valid output, and in `run.json` that
+`decoding.structured_output` is `runtime_json_schema`, `decoding.runtime_output_extraction` is `true`, and
+`decoding.runtime_json_validator` is present. Then commit, tag if `exp001-freeze-strata-json-3` is not already on
+HEAD, and run the configuration once on the holdout:
+```
+git status                      # must be clean
+git tag -a exp001-freeze-strata-json-3 -m "EXP-001 Strata JSON-mode rerun"   # once on HEAD across 6b and 6c
+uv run omai run --config experiments/EXP-001/configs/qwen4/B-textlayer-qwen4-35b-a3b-compact-strata.json --split holdout --allow-holdout
+```
+
 ## 7. Reports (md + png + html + csv + json, one source)
 ```
 uv run omai report experiments/EXP-001/runs/official/<run_a> experiments/EXP-001/runs/official/<run_b> --out experiments/EXP-001/reports/<YYYY-MM-DD>_<name> --title "EXP-001 ..." --caveat "..." --publication --dataset datasets/labsynth/v1
