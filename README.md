@@ -169,6 +169,10 @@ Code: Apache-2.0 ([LICENSE](LICENSE)). Original datasets, ground truth, reports,
 documentation: CC BY 4.0 ([LICENSES/CC-BY-4.0.txt](LICENSES/CC-BY-4.0.txt)). Third-party
 models, code and data keep their own licenses. Details: [LICENSING.md](LICENSING.md).
 
+## Contact
+
+Questions or ideas: [matteo.lai.97@gmail.com](mailto:matteo.lai.97@gmail.com). For errors and proposals, please open an issue, so that others can see it. **Never send patient data**, by email or in an issue.
+
 ## Disclaimer
 
 Research software on synthetic data. Not a medical device, not validated for clinical use,
