@@ -4,10 +4,10 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from . import normalize
-from .cli import load_schema, planned_jobs, schema_errors
-from .provenance import SCORER_VERSION, DatasetGuard
-from .score import score_document
+from .scoring import normalize
+from .scoring.cli import load_schema, planned_jobs, schema_errors
+from .scoring.provenance import SCORER_VERSION, DatasetGuard
+from .scoring.score import score_document
 
 TRANSITIONS = {
     (True, False): "correct_to_wrong",

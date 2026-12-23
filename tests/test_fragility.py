@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
+from omai.fragility import _pair, _score_job, compare
 from omai.scoring.cli import load_schema
-from omai.scoring.fragility import _pair, _score_job, compare
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "datasets/labsynth/v1"

@@ -20,6 +20,16 @@ from omai.scoring.provenance import (
     verify_scores,
 )
 
+# --------------------------------------------------------------------------- published results
+
+def test_scorer_is_the_one_that_produced_the_published_results():
+    """Any file added to or changed in src/omai/scoring/ makes the published reports impossible to rebuild."""
+    manifests = sorted((_repo_root() / "experiments/EXP-001/runs/official").glob("*/scores/manifest.json"))
+    assert manifests
+    assert {json.loads(m.read_text(encoding="utf-8"))["scorer_code_sha256"] for m in manifests} == {
+        scorer_code_sha256()}
+
+
 # --------------------------------------------------------------------------- helpers
 
 def _dataset(tmp: Path, *, n_gt: int = 2) -> Path:
