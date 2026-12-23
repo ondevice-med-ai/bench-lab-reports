@@ -12,7 +12,7 @@ authors = [{ name = "ondevice-med-ai contributors" }]
 dependencies = [
   "reportlab>=4.2,<5",     # deterministic PDF rendering (BSD)
   "pypdfium2>=4.30,<6",    # PDF rasterisation + text-layer extraction (Apache-2.0/BSD)
-  "pillow>=11,<13",        # image degradations (MIT-CMU)
+  "pillow>=13,<14",        # image degradations (MIT-CMU)
   "numpy>=2,<3",
   "jsonschema>=4.23,<5",   # output-contract validation (MIT)
   "psutil>=6,<8",          # RAM / process measurements (BSD)
