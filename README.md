@@ -163,6 +163,12 @@ with `uv sync --frozen --extra ocr`; scoring and reporting do not require it.
 - Every published number, table and figure is generated from versioned data
   (`omai report`); a human reviews before publication.
 
+## Contribute
+
+- **Without writing code:** read the [results](experiments/EXP-001/RESULTS.md) and open an issue. Clinicians can tell us which errors would matter most in practice.
+- **Found a mistake** in the data, the scoring or the text: open an issue with the file and the reason. Published datasets and results are never edited in place; a correction becomes a new version.
+- **With code:** open an issue before a large change. A pull request needs passing checks, and `uv run pytest` runs the same tests on your computer.
+
 ## Licensing
 
 Code: Apache-2.0 ([LICENSE](LICENSE)). Original datasets, ground truth, reports, figures and
