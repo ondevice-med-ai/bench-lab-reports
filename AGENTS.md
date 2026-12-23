@@ -8,6 +8,7 @@ This repository was published before the shared [benchmark standard](https://git
 
 - `datasets/labsynth/v1/`
 - In `experiments/EXP-001/`: `PROTOCOL.md`, `configs/`, `prompts/`, `runs/`, `releases/` and `reports/`
+- `src/omai/scoring/`, `src/omai/synth/catalog.py` and `src/omai/ocr.py`: the published results record their digest. Put new analysis code elsewhere.
 - Decisions in `docs/decisions/`. A new decision gets a new file.
 
 A correction or a new result gets a new version or a new folder. Do not repair a prediction, and do not hide a failed run.
