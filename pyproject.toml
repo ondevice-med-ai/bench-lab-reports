@@ -31,8 +31,7 @@ omai = "omai.cli:main"
 dev = ["pytest>=8", "ruff>=0.8", "ondevice-bench"]
 
 [tool.uv.sources]
-# TODO before merging: replace with tag = "v0.2.0"
-ondevice-bench = { git = "https://github.com/ondevice-med-ai/methodology", rev = "a5a53ba6ba1dc6b0f3183469d457e8fd05aef8cc" }
+ondevice-bench = { git = "https://github.com/ondevice-med-ai/methodology", tag = "v0.2.0" }
 
 [build-system]
 requires = ["hatchling>=1.25"]
