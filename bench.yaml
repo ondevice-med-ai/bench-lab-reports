@@ -1,0 +1,13 @@
+schema_version: 1
+# Design: the first experiment is published, but there is no shared suite or leaderboard yet.
+stage: design
+methodology: v0.2.0
+task_contract: lab-report-reading-v1
+maintainers: [MatteoLai]
+planned_datasets: [labsynth/v2]
+# Published before the shared standard. Frozen, with its own format.
+legacy_datasets: [labsynth/v1]
+limits:
+  # Provisional. To be reviewed with the first public suite.
+  file_bytes: 2000000
+  contribution_bytes: 10000000

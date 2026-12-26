@@ -11,3 +11,4 @@ build/
 # model weights and runtimes are never committed (see ADR-0001)
 *.gguf
 *.safetensors
+.local/

@@ -43,6 +43,8 @@ A method without an AI model is always included for comparison. The exact scorin
 
 [LabSynth v1](datasets/labsynth/v1/README.md) is complete and its answers are public. New results on it are therefore retrospective, not blind. A blind comparison needs a new dataset version.
 
+LabSynth v1 keeps the format it was published with. LabSynth v2 will follow the shared [benchmark standard](https://github.com/ondevice-med-ai/methodology/blob/main/BENCHMARK_STANDARD.md), with its own suites and leaderboard, and should cover the open questions below.
+
 ## Open questions
 
 1. **Photos:** how much is lost with perspective, shadows, blur and folded paper?
