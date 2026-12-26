@@ -2,7 +2,7 @@
 
 **How well can AI models and simple programs read a laboratory report on an ordinary laptop, without sending it anywhere?**
 
-This repository measures it: synthetic reports, known answers, one scorer for everyone, and all raw outputs published. It is part of [OnDevice Med AI](https://github.com/ondevice-med-ai).
+This repository measures it: synthetic reports, known answers, one scorer for everyone, and all raw outputs published. It compares methods and is not a package to install. It is part of [OnDevice Med AI](https://github.com/ondevice-med-ai).
 
 | | |
 |---|---|
