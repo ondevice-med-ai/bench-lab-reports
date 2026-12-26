@@ -298,7 +298,7 @@ provides-extras = ["ocr"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "ondevice-bench", git = "https://github.com/ondevice-med-ai/methodology?rev=a5a53ba6ba1dc6b0f3183469d457e8fd05aef8cc" },
+    { name = "ondevice-bench", git = "https://github.com/ondevice-med-ai/methodology?tag=v0.2.0" },
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.8" },
 ]
@@ -318,7 +318,7 @@ wheels = [
 [[package]]
 name = "ondevice-bench"
 version = "0.2.0"
-source = { git = "https://github.com/ondevice-med-ai/methodology?rev=a5a53ba6ba1dc6b0f3183469d457e8fd05aef8cc#a5a53ba6ba1dc6b0f3183469d457e8fd05aef8cc" }
+source = { git = "https://github.com/ondevice-med-ai/methodology?tag=v0.2.0#21bc37da3e240d2fd33835795401404b1de7682a" }
 dependencies = [
     { name = "jsonschema" },
     { name = "psutil" },
