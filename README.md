@@ -30,7 +30,8 @@ Phone photos, layouts the rules have never seen, and languages other than Englis
 
 - **Without code:** open an issue. Clinicians can tell us which errors would matter most, and which reports look unrealistic.
 - **Found a mistake** in the data, the scoring or the text: open an issue with the file and the reason. Published data and results never change; a correction becomes a new version.
-- **With code:** fork the repository and open a pull request, even as an early draft. Coding agents start from [AGENTS.md](AGENTS.md).
+- **With a study or a synthetic case:** run `uv run bench new-study <slug>` or `uv run bench new-case <slug> --dataset labsynth/v2`, then open a pull request. New methods can be submitted once LabSynth v2 and its scorer are ready.
+- **With other code:** open an issue first, so that we can agree on the change. Coding agents start from [AGENTS.md](AGENTS.md).
 
 Use synthetic data only. The rules shared by all our benchmarks are in [methodology](https://github.com/ondevice-med-ai/methodology).
 
@@ -40,6 +41,7 @@ You need [uv](https://docs.astral.sh/uv/). No graphics card or model is needed f
 
 ```bash
 uv sync --frozen
+uv run bench validate                                                # structure of the repository
 uv run pytest                                                        # tests of the generator and the scorer
 uv run omai synth-verify --config datasets/labsynth/v1/config.json   # rebuild the dataset and compare it
 uv run omai score <run_dir> --dataset datasets/labsynth/v1           # score a run again
@@ -53,7 +55,8 @@ To run the models, follow the [runbook](experiments/EXP-001/RUNBOOK.md).
 |---|---|
 | `datasets/labsynth/` | Synthetic reports and their answers |
 | `src/omai/`, `tests/` | Report generator, runners, scorer and report builder |
-| `experiments/EXP-001/` | Protocol, configurations, raw runs and results of the first experiment |
+| `bench.yaml` | Stage, version of the shared standard, planned datasets |
+| `experiments/EXP-001/` | Archive of the first experiment: protocol, configurations, raw runs and results |
 | `docs/` | Design decisions and notebook of EXP-001 |
 
 ## Contact
