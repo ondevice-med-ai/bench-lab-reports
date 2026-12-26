@@ -1,0 +1,8 @@
+# Checks what a pull request adds, with the tools and rules of the main branch. It never runs the contributed code.
+name: validate
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  contribution:
+    uses: ondevice-med-ai/methodology/.github/workflows/validate-contribution.yml@v0.2.0
